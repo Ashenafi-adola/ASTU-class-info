@@ -1,12 +1,14 @@
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
-
 from apps.common.models import BaseModel
 
 
 class UserManager(BaseUserManager):
     def create_user(self, email, password=None, **extra):
-        user = self.model(email=email.strip().lower(), **extra)
+        if not email:
+            raise ValueError("Email field can not be empty!")
+        email = self.normalize_email(email).lower()
+        user = self.model(email=email, **extra)
         user.set_password(password)
         user.save(using=self._db)
         return user
@@ -17,11 +19,20 @@ class UserManager(BaseUserManager):
 
 
 class User(BaseModel, AbstractBaseUser, PermissionsMixin):
+    class Role(models.TextChoices):
+        STUDENT = "student"
+        TEACHER = "teacher"
+        ADMIN = "admin"
+
     email = models.EmailField(unique=True)
-    full_name = models.CharField(max_length=150)
+    first_name = models.CharField(max_length=150)
+    last_name = models.CharField(max_length=150, blank=True, null=True)
     is_email_verified = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)  # False = suspended/deactivated
     is_staff = models.BooleanField(default=False)  # System Administrator
+    telegram = models.CharField(max_length=255, blank=True, default="")
+    role = models.CharField(max_length=20, choices=Role.choices, default=Role.STUDENT)
+
 
     objects = UserManager()
     USERNAME_FIELD = "email"
@@ -29,6 +40,10 @@ class User(BaseModel, AbstractBaseUser, PermissionsMixin):
 
     def __str__(self):
         return self.email
+
+    @property
+    def full_name(self):
+        return self.first_name + " " + self.last_name
 
 
 class UserProfile(BaseModel):
