@@ -1,0 +1,91 @@
+import pytest
+from asgiref.sync import async_to_sync
+from channels.testing import WebsocketCommunicator
+from rest_framework.test import APIClient
+from rest_framework_simplejwt.tokens import AccessToken
+
+from apps.accounts.models import User
+from apps.classes import services
+from apps.classes.models import InvitationCode
+from apps.courses.models import Course
+from apps.universities.models import Department, University
+from config.asgi import application
+
+pytestmark = pytest.mark.django_db(transaction=True)
+
+
+def user(name):
+    return User.objects.create_user(f"{name}@astu.edu.et", "pw-Test-12345", full_name=name,
+                                    is_email_verified=True)
+
+
+def client(u):
+    c = APIClient()
+    c.force_authenticate(u)
+    return c
+
+
+@pytest.fixture
+def world():
+    uni = University.objects.create(name="ASTU", email_domain="astu.edu.et")
+    dept = Department.objects.create(university=uni, name="CSE", code="CSE")
+    rep, student, lecturer = user("rep"), user("student"), user("lecturer")
+    room = services.create_class(rep, {"department": dept, "name": "SE", "section": "1",
+                                       "academic_year": "2026/27", "semester": 1})
+    services.join(student, InvitationCode.issue(room, rep)[0])
+    course = Course.objects.create(classroom=room, name="DB", code="CSE1")
+    services.join(lecturer, InvitationCode.issue(room, rep, course)[0])
+    return {"rep": rep, "student": student, "lecturer": lecturer, "room": room, "course": course}
+
+
+def ws_connects(u, room):
+    async def run():
+        ws = WebsocketCommunicator(
+            application, f"/ws/classes/{room.id}/", headers=[(b"origin", b"http://localhost:3000")],
+            subprotocols=["bearer", str(AccessToken.for_user(u))])
+        ok, _ = await ws.connect()
+        await ws.disconnect()
+        return ok
+
+    return async_to_sync(run)()
+
+
+def test_lecturer_is_locked_out_of_discussion(world):
+    url = f"/api/discussions/{world['room'].id}/messages/"
+    assert client(world["lecturer"]).get(url).status_code == 403
+    assert client(world["student"]).post(url, {"content": "hi"}).status_code == 201
+    assert not ws_connects(world["lecturer"], world["room"])
+    assert ws_connects(world["student"], world["room"])
+
+
+def test_outsider_cannot_see_class(world):
+    url = f"/api/courses/{world['room'].id}/"
+    assert client(user("outsider")).get(url).status_code == 404
+
+
+def test_lecturer_code_is_single_use(world):
+    course = Course.objects.create(classroom=world["room"], name="OS", code="CSE2")
+    code, _ = InvitationCode.issue(world["room"], world["rep"], course)
+    services.join(user("first"), code)
+    r = client(user("second")).post("/api/classes/join/", {"code": code})
+    assert r.status_code == 400
+
+
+def test_last_representative_cannot_leave(world):
+    r = client(world["rep"]).post(f"/api/classes/{world['room'].id}/leave/")
+    assert r.status_code == 400
+
+
+def test_student_cannot_publish_class_announcement(world):
+    r = client(world["student"]).post(
+        f"/api/announcements/{world['room'].id}/", {"title": "x", "content": "y"})
+    assert r.status_code == 403
+
+
+def test_lecturer_publishes_only_to_own_course(world):
+    url = f"/api/announcements/{world['room'].id}/"
+    c = client(world["lecturer"])
+    body = {"title": "Quiz", "content": "Monday"}
+    assert c.post(url, body).status_code == 403
+    assert c.post(url, {**body, "course": str(world["course"].id)}).status_code == 201
+    assert client(world["student"]).get("/api/notifications/").data["count"] == 1

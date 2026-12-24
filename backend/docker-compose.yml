@@ -1,0 +1,38 @@
+x-backend: &backend
+  build: .
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql://astu:astu@db:5432/astu
+    REDIS_URL: redis://redis:6379/0
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment: {POSTGRES_USER: astu, POSTGRES_PASSWORD: astu, POSTGRES_DB: astu}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U astu"]
+      interval: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+  web:
+    <<: *backend
+    ports: ["8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/')"]
+      interval: 5s
+      retries: 20
+  bot:
+    <<: *backend
+    command: python manage.py run_bot
+    profiles: [bot]
+    restart: unless-stopped
+    depends_on:
+      web: {condition: service_healthy}
+
+volumes:
+  pgdata:
