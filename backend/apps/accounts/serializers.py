@@ -7,12 +7,13 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from .models import User, UserProfile
 
 
-class RegisterSerializer(serializers.Serializer):
-    email = serializers.EmailField()
-    full_name = serializers.CharField(max_length=150)
-    password = serializers.CharField(write_only=True)
-    password_confirm = serializers.CharField(write_only=True)
+class RegisterSerializer(serializers.ModelSerializer):
     student_id = serializers.CharField(required=False, allow_blank=True, max_length=30)
+    class Meta:
+        model = User
+        fields = [
+            "id", "email", "first_name", "last_name", "password", "student_id"
+        ]
 
     def validate_email(self, value):
         value = value.lower()
@@ -28,8 +29,6 @@ class RegisterSerializer(serializers.Serializer):
         return value
 
     def validate(self, data):
-        if data["password"] != data.pop("password_confirm"):
-            raise serializers.ValidationError({"password_confirm": "Passwords do not match."})
         validate_password(data["password"])
         return data
 
@@ -41,13 +40,12 @@ class RegisterSerializer(serializers.Serializer):
         return user
 
 
-class LoginSerializer(TokenObtainPairSerializer):
-    def validate(self, attrs):
-        attrs["email"] = attrs["email"].lower()
-        data = super().validate(attrs)
-        if not self.user.is_email_verified:
-            raise serializers.ValidationError({"detail": "Verify your email before logging in."})
-        return data
+class ProfileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = UserProfile
+        fields = [
+            "id", "user", "student_id", "profile_picture"
+        ]
 
 
 class MeSerializer(serializers.ModelSerializer):
@@ -55,5 +53,5 @@ class MeSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["id", "email", "full_name", "student_id", "is_staff"]
-        read_only_fields = ["email", "is_staff"]
+        fields = ["id", "email", "first_name", "last_name", "student_id", "telegram", "role", "is_staff"]
+        read_only_fields = ["email", "role", "is_staff"]
