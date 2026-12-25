@@ -3,7 +3,7 @@ import { chip, empty, icon, meta, note, quiet, tag } from "@/components/ui/style
 import { FileText, Paperclip, Send, Trash2, X } from "lucide-react";
 import { useParams } from "next/navigation";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { api, API, token } from "@/lib/http";
+import { api, API, token } from "@/libs/http";
 import type { Page } from "@/types";
 
 type Message = { id: string; sender: string; sender_name: string; content: string;

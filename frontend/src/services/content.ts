@@ -1,5 +1,5 @@
 // backend/apps/courses, apps/announcements and apps/resources
-import { api } from "@/lib/http";
+import { api } from "@/libs/http";
 import type { Announcement, Course, Page, Resource } from "@/types";
 
 export const listCourses = (room: string) => api<Course[]>(`courses/${room}/`);

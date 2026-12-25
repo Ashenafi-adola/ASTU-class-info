@@ -1,5 +1,5 @@
 // backend/apps/classes and apps/universities
-import { api } from "@/lib/http";
+import { api } from "@/libs/http";
 import type { Classroom, Department, Page } from "@/types";
 
 export const listClasses = () => api<Page<Classroom>>("classes/");

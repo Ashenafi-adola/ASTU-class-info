@@ -1,7 +1,7 @@
 "use client";
 import { empty, list, meta, note, panel, row, tag } from "@/components/ui/styles";
 import { useEffect, useState } from "react";
-import { api } from "@/lib/http";
+import { api } from "@/libs/http";
 import type { Page } from "@/types";
 
 type Note = { id: string; message: string; is_read: boolean; created_at: string };

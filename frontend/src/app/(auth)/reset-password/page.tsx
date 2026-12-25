@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Form from "@/components/ui/Form";
-import { api } from "@/lib/http";
+import { api } from "@/libs/http";
 
 export default function ResetPassword() {
   const [link, setLink] = useState<{ uid: string; token: string } | null>(null);

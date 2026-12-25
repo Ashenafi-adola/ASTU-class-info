@@ -1,18 +1,25 @@
 import Shell from "@/components/layout/AppShell";
+import { AuthProvider } from "@/context/auth-context";
+import { getCurrentUser } from "@/libs/auth/session";
 import "@/styles/globals.css";
 
-export const metadata = { title: "Campus Class Info" };
+export const metadata = { title: "ASTU Class Info" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const user = await getCurrentUser();
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html:
-          `try{document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}` }} />
+
         <link rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" />
       </head>
-      <body><Shell>{children}</Shell></body>
+      <body>
+        <AuthProvider value={{ user: user }}>
+          <Shell>{children}</Shell>
+        </AuthProvider>
+      </body>
     </html>
   );
 }
+

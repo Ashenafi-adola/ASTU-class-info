@@ -1,7 +1,7 @@
 "use client";
 import { list, meta, note, quiet, row } from "@/components/ui/styles";
 import { useCallback, useEffect, useState } from "react";
-import { api } from "@/lib/http";
+import { api } from "@/libs/http";
 import { useRoom } from "@/hooks/useRoom";
 
 type Member = { id: string; full_name: string; role: string; status: string };

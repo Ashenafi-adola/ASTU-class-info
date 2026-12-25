@@ -1,5 +1,5 @@
 // backend/apps/accounts
-import { api } from "@/lib/http";
+import { api } from "@/libs/http";
 import type { User } from "@/types";
 
 export async function login(values: Record<string, string>) {

@@ -4,7 +4,7 @@ import { Bell, GraduationCap, LogOut, Menu, PanelLeft } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api } from "@/lib/http";
+import { api } from "@/libs/http";
 import type { Classroom, Page } from "@/types";
 import Art from "@/components/ui/Art";
 import ThemeToggle from "./ThemeToggle";
@@ -29,7 +29,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     setOpen(false);
-    if (auth) return;
+    if (auth || path === "/dashboard") return;
     api<{ full_name: string }>("accounts/me/").then((u) => setName(u.full_name)).catch(() => {});
     api<Page<Classroom>>("classes/").then((p) => { setRooms(p.results); setRoom(pick(p.results)); }).catch(() => {});
   }, [path, auth]);

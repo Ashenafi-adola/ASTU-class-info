@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import Form from "@/components/ui/Form";
-import { api } from "@/lib/http";
+import { api } from "@/libs/http";
 
 export default function VerifyEmail() {
   return (

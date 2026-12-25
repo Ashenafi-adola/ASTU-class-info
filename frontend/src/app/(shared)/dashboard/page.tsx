@@ -1,47 +1,86 @@
 "use client";
-import { empty, list, meta, panel, row, split, tag } from "@/components/ui/styles";
+import { list, meta, row, tag } from "@/components/ui/styles";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
-import Form from "@/components/ui/Form";
 import { ArrowRight } from "lucide-react";
 import AnnouncementList from "@/components/dashboard/AnnouncementList";
 import CourseCards from "@/components/dashboard/CourseCards";
 import ResourceList from "@/components/dashboard/ResourceList";
 import Art from "@/components/ui/Art";
-import { menu } from "@/config/navigation";
-import { pick } from "@/hooks/useRoom";
-import { getMe } from "@/services/accounts";
-import { createClass, joinClass, listClasses, listDepartments } from "@/services/classes";
-import { listAnnouncements, listCourses, listResources } from "@/services/content";
 import type { Announcement, Classroom, Course, Resource } from "@/types";
 
+const MOCK_CLASSES: Classroom[] = [
+  {
+    id: "00000000-0000-4000-8000-000000000001",
+    name: "Introduction to Computing",
+    section: "A",
+    academic_year: "2025/2026",
+    semester: 1,
+    status: "active",
+    my_role: "student",
+  },
+  {
+    id: "00000000-0000-4000-8000-000000000002",
+    name: "Programming Fundamentals",
+    section: "B",
+    academic_year: "2025/2026",
+    semester: 1,
+    status: "active",
+    my_role: "student",
+  },
+];
+
+const MOCK_COURSES: Course[] = [
+  { id: "course-1", code: "CS101", name: "Introduction to Programming", lecturer_name: "Dr. Hana Bekele" },
+  { id: "course-2", code: "MATH105", name: "Discrete Mathematics", lecturer_name: "Mr. Dawit Alemu" },
+  { id: "course-3", code: "CS103", name: "Computer Systems", lecturer_name: null },
+];
+
+const MOCK_ANNOUNCEMENTS: Announcement[] = [
+  {
+    id: "announcement-1",
+    title: "Welcome to the new semester",
+    content: "Check your course pages for the updated schedule and learning materials.",
+    course: null,
+    author_name: "ASTU Academic Office",
+    created_at: "2026-01-12T09:00:00Z",
+  },
+  {
+    id: "announcement-2",
+    title: "Programming lab starts this week",
+    content: "Bring your laptop and review the first two chapters before your lab session.",
+    course: "course-1",
+    author_name: "Dr. Hana Bekele",
+    created_at: "2026-01-10T12:30:00Z",
+  },
+];
+
+const MOCK_RESOURCES: Resource[] = [
+  {
+    id: "resource-1",
+    title: "Programming course notes",
+    category: "Lecture notes",
+    course: "course-1",
+    files: [
+      { id: "file-1", original_name: "Week 1 - Programming Basics.pdf", size_bytes: 842752 },
+      { id: "file-2", original_name: "Week 2 - Variables and Types.pdf", size_bytes: 1204224 },
+    ],
+  },
+  {
+    id: "resource-2",
+    title: "Semester schedule",
+    category: "Schedule",
+    course: null,
+    files: [{ id: "file-3", original_name: "ASTU Semester Schedule.pdf", size_bytes: 512000 }],
+  },
+];
+
 export default function Dashboard() {
-  const [classes, setClasses] = useState<Classroom[]>([]);
-  const [departments, setDepartments] = useState<{ id: string; name: string }[]>([]);
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [news, setNews] = useState<Announcement[]>([]);
-  const [resources, setResources] = useState<Resource[]>([]);
-  const [first, setFirst] = useState("");
-  const room = classes.length ? pick(classes) : undefined;
-  const load = useCallback(
-    () => listClasses().then((p) => setClasses(p.results)), []);
-
-  useEffect(() => {
-    load().catch(console.error);
-    listDepartments()
-      .then(setDepartments).catch(console.error);
-  }, [load]);
-
-  useEffect(() => {
-    getMe().then((u) => setFirst(u.full_name.split(" ")[0])).catch(() => {});
-    if (!room) return;
-    const q = new URLSearchParams(location.search).get("q") ?? "";
-    listCourses(room.id).then(setCourses).catch(console.error);
-    listAnnouncements(room.id, q).then((p) => setNews(p.results.slice(0, 3)))
-      .catch(console.error);
-    listResources(room.id, q).then((p) => setResources(p.results.slice(0, 3)))
-      .catch(console.error);
-  }, [room]);
+  const classes = MOCK_CLASSES;
+  const courses = MOCK_COURSES;
+  const news = MOCK_ANNOUNCEMENTS;
+  const resources = MOCK_RESOURCES;
+  const first = "Student";
+  const room = classes[0];
 
   const all = room ? `/classes/${room.id}` : "/dashboard";
   const head = (title: string, link: string) => (
@@ -65,7 +104,7 @@ export default function Dashboard() {
           <CourseCards courses={courses} href={all} />
           <section className="mb-6">
             {head("Learning resources", "Browse files")}
-            <ResourceList room={room?.id ?? ""} items={resources} courses={courses} />
+            <ResourceList items={resources} courses={courses} />
           </section>
         </div>
         <div>
@@ -73,46 +112,22 @@ export default function Dashboard() {
           <section className="mb-6"><AnnouncementList items={news} courses={courses} /></section>
         </div>
       </div>
-      <details open={!room}>
-        <summary className="mb-3 cursor-pointer font-bold">Join, create or switch class</summary>
-        <div className={split}><div>
-          <h2>My classes</h2>
-        {classes.length === 0 ? (
-          <p className={empty}>No classes yet. Join one with a code, or create one.</p>
-        ) : (
-          <ul className={list}>
-            {classes.map((c) => (
-              <li key={c.id} className={row}>
-                <div>
-                  <Link href={`/classes/${c.id}`}><strong>{c.name}</strong></Link>
-                  <div className={meta}>
-                    Section {c.section}, {c.academic_year}, semester {c.semester}
-                  </div>
+      <section>
+        <h2>My classes</h2>
+        <ul className={list}>
+          {classes.map((c) => (
+            <li key={c.id} className={row}>
+              <div>
+                <Link href={`/classes/${c.id}`}><strong>{c.name}</strong></Link>
+                <div className={meta}>
+                  Section {c.section}, {c.academic_year}, semester {c.semester}
                 </div>
-                <span className={`${tag} bg-soft`}>{c.my_role}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        </div>
-        <aside className="grid gap-4">
-          <section className={`${panel} mb-6`}>
-            <h2>Join a class</h2>
-            <Form submit="Join" fields={[{ name: "code", label: "Invitation code" }]}
-              onSubmit={async (v) => { await joinClass(v); await load(); return "Joined."; }} />
-          </section>
-          <section className={`${panel} mb-6`}>
-            <h2>Create a class</h2>
-            <Form submit="Create class"
-              fields={[{ name: "department", label: "Department", options: departments },
-                       { name: "name", label: "Class name" }, { name: "section", label: "Section" },
-                       { name: "academic_year", label: "Academic year" },
-                       { name: "semester", label: "Semester", type: "number" }]}
-              onSubmit={async (v) => { await createClass(v); await load(); return "Class created."; }} />
-          </section>
-        </aside>
-        </div>
-      </details>
+              </div>
+              <span className={`${tag} bg-soft`}>{c.my_role}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
       <div className="mt-2 flex justify-between text-[11px] text-muted"><span>Adama Science and Technology University</span>
         <span>{room && `Academic year ${room.academic_year}`}</span></div>
     </>

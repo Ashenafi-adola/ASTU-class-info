@@ -3,7 +3,7 @@ import { empty as blank, list, meta, note, panel, row, tag } from "@/components/
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api } from "@/lib/http";
+import { api } from "@/libs/http";
 import type { Classroom, Page } from "@/types";
 
 type Course = { id: string; code: string; name: string; lecturer_name: string | null };

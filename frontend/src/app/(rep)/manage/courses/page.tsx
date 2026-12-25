@@ -2,7 +2,7 @@
 import { list, meta, panel, quiet, row, split } from "@/components/ui/styles";
 import { useCallback, useEffect, useState } from "react";
 import Form from "@/components/ui/Form";
-import { api } from "@/lib/http";
+import { api } from "@/libs/http";
 import { useRoom } from "@/hooks/useRoom";
 
 type Course = { id: string; code: string; name: string; lecturer_name: string | null };
