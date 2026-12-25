@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* Theme colours. Each one is a Tailwind colour: bg-panel, text-muted, border-line… */
+:root{color-scheme:light;--bg:#f5f7fa;--panel:#fff;--ink:#15243b;--muted:#536781;--line:#dde5ee;--accent:#173b63;--on:#fff;--soft:#eaf1f8;--teal:#116b57;--tealbg:#e5f4ef}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101a28;--panel:#172436;--ink:#eef3f9;--muted:#9eb0c8;--line:#2e4059;--accent:#a9c8ef;--on:#0e1826;--soft:#223450;--teal:#7fdcc0;--tealbg:#173c33}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on: var(--on);
+  --color-soft: var(--soft);
+  --color-teal: var(--teal);
+  --color-tealbg: var(--tealbg);
+  --color-navy: #173b63;
+  --color-mark: #16856b;
+  --font-sans: Inter, system-ui, sans-serif;
+}
+
+/* Defaults for plain HTML elements. Component styles live in the JSX. */
+@layer base {
+  body { @apply bg-bg text-ink text-[14px] leading-[1.55]; }
+  h1, h2 { @apply mb-4 font-bold leading-[1.2]; }
+  h1 { @apply text-[1.8rem]; }
+  h2 { @apply text-[1.2rem]; }
+  p { margin-block: 1em; }
+  small { font-size: smaller; }
+  a { @apply text-accent underline; }
+  svg { display: inline; vertical-align: baseline; }
+  input, select, textarea { @apply w-full rounded-[9px] border border-line bg-panel px-3 py-2.5 text-ink; }
+  input::placeholder, textarea::placeholder { color: #757575; }
+  input::file-selector-button { @apply me-2 leading-normal rounded border border-line bg-soft px-2 text-ink; }
+  button { @apply cursor-pointer rounded-[9px] border border-accent bg-accent px-3 py-2.5 font-semibold text-on disabled:opacity-60; }
+  button:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
+  :focus-visible { outline: 3px solid var(--color-mark); outline-offset: 2px; }
+}

@@ -1,0 +1,11 @@
+export type Page<T> = { count: number; next: string | null; results: T[] };
+export type Role = "student" | "representative" | "lecturer";
+export type Classroom = { id: string; name: string; section: string; academic_year: string;
+  semester: number; status: string; my_role: Role };
+export type Course = { id: string; code: string; name: string; lecturer_name: string | null };
+export type Announcement = { id: string; title: string; content: string; course: string | null;
+  author_name: string; created_at: string };
+export type Resource = { id: string; title: string; category: string; course: string | null;
+  files: { id: string; original_name: string; size_bytes: number }[] };
+export type Department = { id: string; name: string };
+export type User = { id: string; full_name: string; email: string };

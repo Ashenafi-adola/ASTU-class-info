@@ -1,5 +1,5 @@
-import Shell from "@/components/Shell";
-import "./globals.css";
+import Shell from "@/components/layout/AppShell";
+import "@/styles/globals.css";
 
 export const metadata = { title: "Campus Class Info" };
 
