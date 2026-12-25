@@ -1,25 +1,27 @@
 from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from rest_framework import serializers
-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from .models import User, UserProfile
 
 
 class RegisterSerializer(serializers.ModelSerializer):
-    student_id = serializers.CharField(required=False, allow_blank=True, max_length=30)
+    password = serializers.CharField(write_only=True, trim_whitespace=False)
+    student_id = serializers.CharField(
+        write_only=True, required=False, allow_blank=True, max_length=30
+    )
+
     class Meta:
         model = User
-        fields = [
-            "id", "email", "first_name", "last_name", "password", "student_id"
-        ]
+        fields = ["id", "email", "first_name", "last_name", "password", "student_id"]
 
     def validate_email(self, value):
         value = value.lower()
         if value.split("@")[-1] not in settings.ALLOWED_EMAIL_DOMAINS:
             raise serializers.ValidationError("Use your university email address.")
-        if User.objects.filter(email=value).exists():
+        if User.objects.filter(email__iexact=value).exists():
             raise serializers.ValidationError("An account with this email already exists.")
         return value
 
@@ -29,7 +31,15 @@ class RegisterSerializer(serializers.ModelSerializer):
         return value
 
     def validate(self, data):
-        validate_password(data["password"])
+        user = User(
+            email=data["email"],
+            first_name=data["first_name"],
+            last_name=data.get("last_name"),
+        )
+        try:
+            validate_password(data["password"], user)
+        except DjangoValidationError as e:
+            raise serializers.ValidationError({"password": e.messages}) from None
         return data
 
     @transaction.atomic
@@ -40,18 +50,12 @@ class RegisterSerializer(serializers.ModelSerializer):
         return user
 
 
-class ProfileSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = UserProfile
-        fields = [
-            "id", "user", "student_id", "profile_picture"
-        ]
-
-
 class MeSerializer(serializers.ModelSerializer):
     student_id = serializers.CharField(source="profile.student_id", read_only=True, default=None)
 
     class Meta:
         model = User
-        fields = ["id", "email", "first_name", "last_name", "student_id", "telegram", "role", "is_staff"]
+        fields = [
+            "id", "email", "is_email_verified", "first_name", "last_name", "role", "is_staff", "student_id"
+        ]
         read_only_fields = ["email", "role", "is_staff"]
