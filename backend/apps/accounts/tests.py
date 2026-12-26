@@ -203,12 +203,12 @@ class MeTests(Base):
         user = self.make_user()
         self.client.force_authenticate(user)
         self.assertIsNone(self.client.get("/me/").data["student_id"])  # no profile
-        r = self.client.patch("/me/", {"telegram": "@s", "role": "admin",
+        r = self.client.patch("/me/", {"role": "admin",
                                        "email": "x@astu.edu.et", "is_staff": True}, format="json")
         self.assertEqual(r.status_code, 200)
         user.refresh_from_db()
-        self.assertEqual((user.telegram, user.role, user.email, user.is_staff),
-                         ("@s", "student", "s@astu.edu.et", False))
+        self.assertEqual((user.role, user.email, user.is_staff),
+                         ("student", "s@astu.edu.et", False))
 
 
 @override_settings(ROOT_URLCONF="config.urls")

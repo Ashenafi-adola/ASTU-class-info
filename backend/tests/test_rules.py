@@ -89,3 +89,27 @@ def test_lecturer_publishes_only_to_own_course(world):
     assert c.post(url, body).status_code == 403
     assert c.post(url, {**body, "course": str(world["course"].id)}).status_code == 201
     assert client(world["student"]).get("/api/notifications/").data["count"] == 1
+
+
+@pytest.mark.parametrize("action", ["suspend", "remove"])
+def test_blocked_member_cannot_become_lecturer(world, action):
+    room, rep, student = world["room"], world["rep"], world["student"]
+    member = room.memberships.get(user=student)
+    services.manage_member(rep, room, member.pk, action)
+    course = Course.objects.create(classroom=room, name="Net", code="CSE3")
+    code, _ = InvitationCode.issue(room, rep, course)
+    r = client(student).post("/api/classes/join/", {"code": code})
+    assert r.status_code == 400
+    course.refresh_from_db()
+    assert course.lecturer is None
+
+
+def test_lecturer_cannot_be_reactivated_as_student(world):
+    room, rep, student = world["room"], world["rep"], world["student"]
+    services.leave(student, room)
+    course = Course.objects.create(classroom=room, name="Net", code="CSE3")
+    services.join(student, InvitationCode.issue(room, rep, course)[0])
+    member = room.memberships.get(user=student)
+    url = f"/api/classes/{room.id}/members/{member.pk}/reactivate/"
+    assert client(rep).post(url).status_code == 400
+    assert client(student).get(f"/api/discussions/{room.id}/messages/").status_code == 403
