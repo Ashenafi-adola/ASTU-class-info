@@ -55,6 +55,8 @@ def join(user, code):
         course = Course.objects.get(pk=invite.course_id)
         if member and member.status == "active":
             raise ValidationError("A class member cannot also lecture in that class.")
+        if member and member.status in ("suspended", "removed"):
+            raise ValidationError("Suspended or removed members cannot lecture in this class.")
         if course.lecturer_id:
             raise ValidationError("This course already has a lecturer.")
         if Course.objects.filter(classroom=classroom, lecturer=user).exists():
@@ -107,6 +109,14 @@ def manage_member(actor, classroom, member_id, action):
             raise ValidationError("Representatives cannot suspend or remove each other.")
         if member.user_id == actor.pk:
             raise ValidationError("You cannot do this to yourself.")
+        # A member who left can only come back with a new class code.
+        allowed = {"suspend": ("active",), "remove": ("active", "suspended"),
+                   "reactivate": ("suspended", "removed")}
+        if member.status not in allowed[action]:
+            raise ValidationError(f"You cannot {action} a member who is {member.status}.")
+        if action == "reactivate" and Course.objects.filter(
+                classroom=classroom, lecturer_id=member.user_id).exists():
+            raise ValidationError("A lecturer of this class cannot also be a student.")
         member.status = {"suspend": "suspended", "remove": "removed",
                          "reactivate": "active"}[action]
     else:
