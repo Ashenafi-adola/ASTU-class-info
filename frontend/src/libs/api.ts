@@ -1,4 +1,5 @@
 import { ApiError, buildQueryString, extractApiError, parseJson, toFieldErrors, type QueryValue } from "./api-core";
+import { upload } from "./direct";
 import { invalidateQuery } from "./query-cache";
 import type {
     Announcement, Classroom, Course, Department, Member, Message, Notice, Page, Resource,
@@ -25,7 +26,7 @@ let redirectingToSignin = false;
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
     const { body, query, method = body === undefined ? "GET" : "POST" } = options;
     const headers = new Headers();
-        let requestBody: BodyInit | undefined;
+    let requestBody: BodyInit | undefined;
     if (body instanceof FormData) {
         requestBody = body;
     } else if (body !== undefined) {
@@ -86,14 +87,18 @@ export const listAnnouncements = (room: string) => request<Page<Announcement>>(`
 export const createAnnouncement = (room: string, body: object) =>
     mutate(`announcements:${room}`, `/announcements/${room}`, { body });
 export const listResources = (room: string) => request<Page<Resource>>(`/resources/${room}`);
-export const uploadResource = (room: string, body: FormData) =>
-    mutate(`resources:${room}`, `/resources/${room}`, { body });
+export async function uploadResource(room: string, body: FormData) {
+    await upload(`/resources/${room}/`, body);
+    invalidateQuery(`resources:${room}`);
+}
 
 /* Discussions */
 export const listMessages = (room: string, page?: number) =>
     request<Page<Message>>(`/discussions/${room}/messages`, { query: { page } });
 export const sendMessage = (room: string, body: FormData) =>
-    request<Message>(`/discussions/${room}/messages`, { body });
+    body.has("files")
+        ? upload<Message>(`/discussions/${room}/messages/`, body)
+        : request<Message>(`/discussions/${room}/messages`, { body });
 export const deleteMessage = (room: string, id: string) =>
     request<null>(`/discussions/${room}/messages/${id}`, { method: "DELETE" });
 export const getAttachmentUrl = (room: string, file: string) =>

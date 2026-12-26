@@ -1,5 +1,6 @@
 import { apiBaseUrl } from "../api-url";
 import { headers } from "next/headers";
+import { clientIpHeaders } from "../client-ip";
 import { AuthDriver, AuthTokens, AuthUser, LoginInfo, Session } from "./types";
 import { AuthApiError, type UserRegistrationData } from "../types";
 
@@ -79,21 +80,10 @@ async function post<T>(path:string, body: unknown): Promise<T> {
 }
 
 
-/**
- * Only forward the client IP when a reverse proxy we control sets it
- * (TRUST_PROXY_HEADERS=true). Otherwise any visitor could send their own
- * X-Forwarded-For and dodge the backend's rate limiting or poison its logs.
- */
 async function getForwardedHeaders(): Promise<Record<string, string>> {
-  if (process.env.TRUST_PROXY_HEADERS !== "true") return {};
-  try {
-    const h = await headers();
-    const forwardedFor = h.get("x-forwarded-for") ?? h.get("x-real-ip");
-    if (forwardedFor) {
-      return { "X-Forwarded-For": forwardedFor };
+    try {
+        return clientIpHeaders(await headers());
+    } catch {
+        return {}; // outside a Next.js request
     }
-  } catch {
-    // Outside a Next.js server request context
-  }
-  return {};
 }

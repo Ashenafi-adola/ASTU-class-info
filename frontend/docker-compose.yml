@@ -6,5 +6,7 @@ services:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
     environment:
       API_INTERNAL_URL: ${API_INTERNAL_URL:-http://host.docker.internal:8000}
+      PROXY_SECRET: ${PROXY_SECRET:-}
+      TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-false}
     extra_hosts: ["host.docker.internal:host-gateway"]
     ports: ["3000:3000"]

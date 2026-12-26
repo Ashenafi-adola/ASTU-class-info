@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { apiBaseUrl } from "@/libs/api-url";
+import { clientIpHeaders } from "@/libs/client-ip";
 import { rejectCrossOrigin } from "@/libs/auth/route-helper";
 import { ACCESS_COOKIES, REFRESH_COOKIES, clearSessionCookies, setSessionCookies } from "@/libs/auth/session";
 import { accessNeedsRefresh, refreshToken, TokenRefreshError } from "@/libs/auth/tokens";
@@ -21,7 +22,7 @@ export const dynamic = "force-dynamic";
 
 const API_URL = apiBaseUrl();
 
-const MAX_BODY_BYTES = 52 * 1024 * 1024;
+const MAX_BODY_BYTES = 1024 * 1024;
 const UPSTREAM_TIMEOUT_MS = 60_000;
 
 /** Needs a signed-in user. */
@@ -99,10 +100,7 @@ async function handler(request: NextRequest, { params }: Ctx): Promise<NextRespo
     if (contentType) headers.set("Content-Type", contentType);
     headers.set("Accept", request.headers.get("accept") ?? "application/json");
     if (isProtected && access) headers.set("Authorization", `Bearer ${access}`);
-    if (process.env.TRUST_PROXY_HEADERS === "true") {
-        const forwarded = request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip");
-        if (forwarded) headers.set("X-Forwarded-For", forwarded);
-    }
+    for (const [name, value] of Object.entries(clientIpHeaders(request.headers))) headers.set(name, value);
 
     // Send the body with a Content-Length instead of streaming it. Streaming makes Node use
     // chunked transfer encoding, which Django's server rejects ("Bad request syntax").

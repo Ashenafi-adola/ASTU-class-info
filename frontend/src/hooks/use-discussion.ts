@@ -1,7 +1,7 @@
 "use client";
 
 import { deleteMessage, getAttachmentUrl, listMessages, sendMessage } from "@/libs/api";
-import { getSocketToken, socketUrl } from "@/libs/socket";
+import { getAccessToken, socketUrl } from "@/libs/direct";
 import type { Message } from "@/libs/types";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 
@@ -34,7 +34,7 @@ export function useDiscussion(id: string) {
         if (closed) return;
         setMessages((list) => merge(list, page.results));
         setOlder((n) => n || (page.next ? 2 : 0));
-        const token = await getSocketToken();
+        const token = await getAccessToken();
         if (closed) return;
         ws = new WebSocket(socketUrl(`/ws/classes/${id}/`), ["bearer", token]);
         ws.onopen = () => setOnline(true);

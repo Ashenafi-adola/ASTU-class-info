@@ -13,7 +13,7 @@ function originOf(url: string | undefined): string | null {
 
 export function buildCsp(nonce: string): string {
     const api = originOf(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000");
-    // The discussion WebSocket is the one thing the browser opens to Django directly.
+    // The chat WebSocket and file uploads go from the browser to Django directly.
     const socket = api?.replace(/^http/, "ws") ?? "";
 
     const directives: Record<string, string> = {
@@ -22,7 +22,7 @@ export function buildCsp(nonce: string): string {
         "style-src": "'self' 'unsafe-inline' https://fonts.googleapis.com",
         "img-src": "'self' blob: data:",
         "font-src": "'self' https://fonts.gstatic.com",
-        "connect-src": `'self' ${socket}${isDev ? " ws:" : ""}`.trim(),
+        "connect-src": `'self' ${api ?? ""} ${socket}${isDev ? " ws:" : ""}`.trim(),
         "object-src": "'none'",
         "base-uri": "'self'",
         "form-action": "'self'",
