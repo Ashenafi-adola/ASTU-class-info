@@ -1,7 +1,7 @@
 import { apiBaseUrl } from "../api-url";
 import { headers } from "next/headers";
 import { AuthDriver, AuthTokens, AuthUser, LoginInfo, Session } from "./types";
-import { AuthApiError } from "../types";
+import { AuthApiError, type UserRegistrationData } from "../types";
 
 
 const API_URL = apiBaseUrl();
@@ -32,7 +32,7 @@ export const httpDriver: AuthDriver = {
         try {
             body = (await res.json()) as Record<string, unknown>;
         } catch {
-            body = { detail: `Request faild with ${res.status}`}
+            body = { detail: `Request failed with ${res.status}`}
         }
         throw new AuthApiError(res.status, body)
     },
@@ -51,7 +51,7 @@ export const httpDriver: AuthDriver = {
             signal: AbortSignal.timeout(10000)
         })
     },
-    async register(input: Record<string, unknown>): Promise<AuthUser> {
+    async register(input: UserRegistrationData): Promise<AuthUser> {
         const user = await post<AuthUser>("/register/", input);
         return user;
     }
@@ -73,7 +73,7 @@ async function post<T>(path:string, body: unknown): Promise<T> {
     try {
         body_ = (await res.json()) as Record<string, unknown>;
     } catch {
-        body_ = { detail: `Request faild with ${res.status}` };
+        body_ = { detail: `Request failed with ${res.status}` };
     }
     throw new AuthApiError(res.status, body_)
 }

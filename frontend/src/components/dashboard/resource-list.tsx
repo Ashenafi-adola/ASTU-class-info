@@ -1,6 +1,6 @@
 import { empty, ico, list, meta, plain } from "@/components/ui/styles";
 import { Download, FileText } from "lucide-react";
-import type { Course, Resource } from "@/types";
+import type { Course, Resource } from "@/libs/types";
 
 const size = (n: number) => n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.ceil(n / 1024)} KB`;
 

@@ -1,26 +1,22 @@
 "use client";
 import { list, meta, note, quiet, row } from "@/components/ui/styles";
-import { useCallback, useEffect, useState } from "react";
-import { api } from "@/libs/http";
-import { useRoom } from "@/hooks/useRoom";
-
-type Member = { id: string; full_name: string; role: string; status: string };
+import { useState } from "react";
+import { useMembers } from "@/hooks/use-class-content";
+import { useRoom } from "@/hooks/use-classes";
+import { memberAction } from "@/libs/api";
+import type { Member } from "@/libs/types";
 
 export default function Members() {
   const room = useRoom();
-  const [members, setMembers] = useState<Member[]>([]);
+  const { members, error: loadError } = useMembers(room?.id);
   const [search, setSearch] = useState("");
-  const [error, setError] = useState("");
-  const load = useCallback(async () => {
-    if (room) await api<Member[]>(`classes/${room.id}/members/`).then(setMembers)
-      .catch((e) => setError(e.message));
-  }, [room]);
-  useEffect(() => { load(); }, [load]);
+  const [actionError, setError] = useState("");
+  const error = actionError || loadError;
 
   function act(m: Member, action: string) {
     if (!confirm(`${action} ${m.full_name}?`)) return;
     setError("");
-    api(`classes/${room!.id}/members/${m.id}/${action}/`, {}).then(load)
+    memberAction(room!.id, m.id, action)
       .catch((e) => setError(e.message));
   }
 

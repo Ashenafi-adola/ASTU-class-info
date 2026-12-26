@@ -2,37 +2,23 @@
 import { empty as blank, list, meta, note, panel, row, tag } from "@/components/ui/styles";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import { api } from "@/libs/http";
-import type { Classroom, Page } from "@/types";
-
-type Course = { id: string; code: string; name: string; lecturer_name: string | null };
-type Item = { id: string; title: string; content?: string; category?: string;
-  course: string | null };
+import { useState } from "react";
+import { useAnnouncements, useCourses, useResources } from "@/hooks/use-class-content";
+import { useClasses } from "@/hooks/use-classes";
+import { createClassCode } from "@/libs/api";
 
 export default function ClassPage() {
   const { id } = useParams<{ id: string }>();
-  const [role, setRole] = useState<Classroom["my_role"]>();
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [news, setNews] = useState<Item[]>([]);
-  const [resources, setResources] = useState<Item[]>([]);
+  const { classes, error: classError } = useClasses();
+  const room = classes.find((c) => c.id === id);
+  const role = room?.my_role;
+  const { courses, error: courseError } = useCourses(id);
+  const { announcements: news, error: newsError } = useAnnouncements(id);
+  const { resources, error: resourceError } = useResources(id);
   const [code, setCode] = useState("");
-  const [error, setError] = useState("");
+  const [actionError, setError] = useState("");
   const [tab, setTab] = useState("Announcements");
-  const [room, setRoom] = useState<Classroom>();
-
-  useEffect(() => {
-    const fail = (e: Error) => setError(e.message);
-    api<Page<Classroom>>("classes/")
-      .then((p) => {
-        const found = p.results.find((c) => c.id === id);
-        setRoom(found);
-        setRole(found?.my_role);
-      }).catch(fail);
-    api<Course[]>(`courses/${id}/`).then(setCourses).catch(fail);
-    api<Page<Item>>(`announcements/${id}/`).then((p) => setNews(p.results)).catch(fail);
-    api<Page<Item>>(`resources/${id}/`).then((p) => setResources(p.results)).catch(fail);
-  }, [id]);
+  const error = actionError || classError || courseError || newsError || resourceError;
 
   const where = (courseId: string | null) =>
     courseId ? courses.find((c) => c.id === courseId)?.code : "Class-wide";
@@ -54,7 +40,7 @@ export default function ClassPage() {
       {role === "representative" && (
         <div className={`${panel} ${row}`}>
           <span>{code ? <>Class code: <strong>{code}</strong></> : "Invite students with a class code."}</span>
-          <button onClick={() => api<{ code: string }>(`classes/${id}/code/`, {})
+          <button onClick={() => createClassCode(id)
             .then((r) => setCode(r.code)).catch((e) => setError(e.message))}>
             New class code
           </button>

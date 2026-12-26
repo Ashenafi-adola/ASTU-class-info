@@ -18,7 +18,7 @@ export class TokenRefreshError extends Error {
 }
 
 export async function refreshToken(refresh: string): Promise<AuthTokens> {
-    const response = await fetch(`${API_URL}/auth/token/refresh/`, {
+    const response = await fetch(`${API_URL}/accounts/refresh/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ refresh }),

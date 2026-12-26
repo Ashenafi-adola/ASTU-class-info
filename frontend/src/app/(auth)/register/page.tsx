@@ -1,7 +1,9 @@
 "use client";
 import { meta } from "@/components/ui/styles";
-import Form from "@/components/ui/Form";
-import { register } from "@/services/accounts";
+import Link from "next/link";
+import Form from "@/components/ui/form";
+import { register } from "@/libs/api";
+import type { UserRegistrationData } from "@/libs/types";
 
 export default function Register() {
   return (
@@ -18,9 +20,11 @@ export default function Register() {
           { name: "password", label: "Password", type: "password" },
           { name: "password_confirm", label: "Confirm password", type: "password" },
         ]}
-        onSubmit={async ({ first_name, last_name, ...v }) => (await register(
-          { ...v, full_name: `${first_name} ${last_name}` })).detail} />
-      <p className="text-center text-muted">Already have an account? <a href="/">Log in</a></p>
+        onSubmit={async ({ password_confirm, ...v }) => {
+          if (v.password !== password_confirm) return "Passwords do not match.";
+          return (await register(v as UserRegistrationData)).detail;
+        }} />
+      <p className="text-center text-muted">Already have an account? <Link href="/">Log in</Link></p>
     </>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import Form from "@/components/ui/Form";
-import { api } from "@/libs/http";
+import Form from "@/components/ui/form";
+import { verifyEmail } from "@/libs/api";
 
 export default function VerifyEmail() {
   return (
@@ -9,7 +9,7 @@ export default function VerifyEmail() {
       <h1>Verify your email</h1>
       <Form fields={[]} submit="Verify my email" onSubmit={async () => {
         const token = new URLSearchParams(location.search).get("token");
-        return (await api<{ detail: string }>("accounts/verify-email/", { token })).detail;
+        return (await verifyEmail(token ?? "")).detail;
       }} />
       <p><Link href="/">Log in</Link></p>
     </>

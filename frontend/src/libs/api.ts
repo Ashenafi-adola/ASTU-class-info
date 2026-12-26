@@ -1,0 +1,121 @@
+import { ApiError, buildQueryString, extractApiError, parseJson, toFieldErrors, type QueryValue } from "./api-core";
+import { invalidateQuery } from "./query-cache";
+import type {
+    Announcement, Classroom, Course, Department, Member, Message, Notice, Page, Resource,
+    UserRegistrationData,
+} from "./types";
+
+export { ApiError } from "./api-core";
+
+/**
+ * Browser API client. Every call goes to our own `/api/proxy/...` route, which adds
+ * the token on the server from the httpOnly session cookie.
+ */
+const PROXY_BASE = "/api/proxy";
+
+interface RequestOptions {
+    method?: "GET" | "POST" | "DELETE";
+    /** FormData is sent as-is; any other object is sent as JSON. */
+    body?: FormData | object;
+    query?: Record<string, QueryValue>;
+}
+
+let redirectingToSignin = false;
+
+async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+    const { body, query, method = body === undefined ? "GET" : "POST" } = options;
+    const headers = new Headers();
+    let requestBody: BodyInit | uimport { empty, list, meta, tag } from "@/components/ui/styles";
+import type { Announcement, Course } from "@/libs/types";
+
+export default function AnnouncementList({ items, courses }: { items: Announcement[]; courses: Course[] }) {
+  if (!items.length) return <p className={empty}>No announcements yet.</p>;
+  return (
+    <ul className={list}>{items.map((n) => (
+      <li key={n.id}>
+        <span className={`${tag} ${n.course ? "bg-soft" : "bg-tealbg text-teal"}`}>
+          {courses.find((c) => c.id === n.course)?.code ?? "Class update"}</span>
+        <div><strong>{n.title}</strong></div><p className={meta}>{n.content}</p>
+        <p className={meta}>{new Date(n.created_at).toLocaleDateString("en-GB",
+          { day: "numeric", month: "short" })} · {n.author_name}</p>
+      </li>))}</ul>
+  );
+}
+ndefined;
+    if (body instanceof FormData) {
+        requestBody = body;
+    } else if (body !== undefined) {
+        headers.set("Content-Type", "application/json");
+        requestBody = JSON.stringify(body);
+    }
+
+    const res = await fetch(`${PROXY_BASE}${path.replace(/\/+$/, "")}${buildQueryString(query)}`, {
+        method, headers, body: requestBody, credentials: "same-origin",
+    });
+    const data = await parseJson(res);
+
+    if (!res.ok) {
+        if (res.status === 401 && !redirectingToSignin) {
+            redirectingToSignin = true;
+            window.location.assign("/");
+        }
+        throw new ApiError(extractApiError(data), res.status, toFieldErrors(data));
+    }
+    return data as T;
+}
+
+/** Runs a change, then marks the cached lists it affects as stale. */
+async function mutate<T>(stale: string, path: string, options: RequestOptions): Promise<T> {
+    const result = await request<T>(path, options);
+    invalidateQuery(stale);
+    return result;
+}
+
+/* Accounts (backend/apps/accounts). Login and logout are in libs/auth. */
+type Detail = { detail: string };
+export const register = (body: UserRegistrationData) => request<Detail>("/accounts/register", { body });
+export const verifyEmail = (token: string) => request<Detail>("/accounts/verify-email", { body: { token } });
+export const requestPasswordReset = (body: object) => request<Detail>("/accounts/password-reset", { body });
+export const confirmPasswordReset = (body: object) =>
+    request<Detail>("/accounts/password-reset/confirm", { body });
+
+/* Classes and universities */
+export const listClasses = () => request<Page<Classroom>>("/classes");
+export const createClass = (body: object) => mutate("classes", "/classes", { body });
+export const joinClass = (body: object) => mutate("classes", "/classes/join", { body });
+export const createClassCode = (room: string) =>
+    request<{ code: string }>(`/classes/${room}/code`, { body: {} });
+export const listMembers = (room: string) => request<Member[]>(`/classes/${room}/members`);
+export const memberAction = (room: string, member: string, action: string) =>
+    mutate(`members:${room}`, `/classes/${room}/members/${member}/${action}`, { body: {} });
+export const listDepartments = () => request<Department[]>("/universities/departments");
+
+/* Courses, announcements and resources */
+export const listCourses = (room: string) => request<Course[]>(`/courses/${room}`);
+export const createCourse = (room: string, body: object) =>
+    mutate(`courses:${room}`, `/courses/${room}`, { body });
+export const inviteLecturer = (room: string, course: string) =>
+    request<{ code: string }>(`/courses/${room}/${course}/lecturer`, { body: {} });
+export const removeLecturer = (room: string, course: string) =>
+    mutate(`courses:${room}`, `/courses/${room}/${course}/lecturer`, { method: "DELETE" });
+export const listAnnouncements = (room: string) => request<Page<Announcement>>(`/announcements/${room}`);
+export const createAnnouncement = (room: string, body: object) =>
+    mutate(`announcements:${room}`, `/announcements/${room}`, { body });
+export const listResources = (room: string) => request<Page<Resource>>(`/resources/${room}`);
+export const uploadResource = (room: string, body: FormData) =>
+    mutate(`resources:${room}`, `/resources/${room}`, { body });
+
+/* Discussions */
+export const listMessages = (room: string, page?: number) =>
+    request<Page<Message>>(`/discussions/${room}/messages`, { query: { page } });
+export const sendMessage = (room: string, body: FormData) =>
+    request<Message>(`/discussions/${room}/messages`, { body });
+export const deleteMessage = (room: string, id: string) =>
+    request<null>(`/discussions/${room}/messages/${id}`, { method: "DELETE" });
+export const getAttachmentUrl = (room: string, file: string) =>
+    request<{ url: string }>(`/discussions/${room}/attachments/${file}/url`);
+
+/* Notifications */
+export const listNotifications = () => request<Page<Notice>>("/notifications");
+export const markNotificationsRead = () => mutate("notifications", "/notifications/read", { body: {} });
+export const connectTelegram = () => request<{ url: string }>("/notifications/telegram", { body: {} });

@@ -13,10 +13,10 @@ type Entry = {
 
 
 const store = globalThis as typeof globalThis & {
-    __campushubRefreshLock?: Map<string, Entry>;
+    __astuRefreshLock?: Map<string, Entry>;
 }
 
-const inflight = (store.__campushubRefreshLock ??= new Map<string, Entry>());
+const inflight = (store.__astuRefreshLock ??= new Map<string, Entry>());
 
 function hashToken(token: string): string {
     return createHash("sha256").update(token).digest("hex");

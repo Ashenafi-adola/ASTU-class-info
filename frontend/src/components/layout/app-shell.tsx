@@ -3,13 +3,13 @@ import { plain } from "@/components/ui/styles";
 import { Bell, GraduationCap, LogOut, Menu, PanelLeft } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { api } from "@/libs/http";
-import type { Classroom, Page } from "@/types";
-import Art from "@/components/ui/Art";
-import ThemeToggle from "./ThemeToggle";
+import { useState } from "react";
+import Art from "@/components/ui/art";
+import ThemeToggle from "./theme-toggle";
+import { useAuth } from "@/context/auth-context";
+import { useClasses, pickRoom } from "@/hooks/use-classes";
+import { logout } from "@/libs/auth/sign-out";
 import { menu, ROLE_LABEL } from "@/config/navigation";
-import { pick } from "@/hooks/useRoom";
 
 const AUTH = ["/", "/register", "/verify-email", "/reset-password"];
 const Brand = ({ className = "mb-6", textClass = "" }: { className?: string; textClass?: string }) => (
@@ -22,17 +22,16 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const auth = AUTH.includes(path);
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState("");
   const [folded, setFolded] = useState(false);
-  const [rooms, setRooms] = useState<Classroom[]>([]);
-  const [room, setRoom] = useState<Classroom>();
+  const { user } = useAuth();
+  const name = user ? [user.first_name, user.last_name].filter(Boolean).join(" ") : "";
+  // The dashboard still shows sample data, so it doesn't request the class list itself.
+  const { classes: rooms } = useClasses(!auth && path !== "/dashboard");
+  const room = !auth && rooms.length ? pickRoom(rooms) : undefined;
 
-  useEffect(() => {
-    setOpen(false);
-    if (auth || path === "/dashboard") return;
-    api<{ full_name: string }>("accounts/me/").then((u) => setName(u.full_name)).catch(() => {});
-    api<Page<Classroom>>("classes/").then((p) => { setRooms(p.results); setRoom(pick(p.results)); }).catch(() => {});
-  }, [path, auth]);
+  // Close the mobile drawer after navigating.
+  const [shownPath, setShownPath] = useState(path);
+  if (shownPath !== path) { setShownPath(path); setOpen(false); }
 
   if (auth) return (
     <div className="relative grid h-screen grid-cols-[43fr_57fr] bg-panel max-[52rem]:grid-cols-1">
@@ -71,7 +70,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         ))}
         <div className={`mt-auto rounded-lg bg-soft p-3 text-[12px] text-accent ${extra}`}>
           <small className="block text-[9px] tracking-[.1em] text-muted">SIGNED IN AS</small><b>{role}</b></div>
-        <button className={`${item} mt-1.5 w-full border-0 bg-transparent text-muted`} onClick={() => { sessionStorage.clear(); location.assign("/"); }}>
+        <button className={`${item} mt-1.5 w-full border-0 bg-transparent text-muted`} onClick={logout}>
           <LogOut size={18} /><span className={label}>Log out</span>
         </button>
       </nav>

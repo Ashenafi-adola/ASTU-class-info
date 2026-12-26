@@ -1,30 +1,27 @@
 "use client";
 import { empty, list, meta, note, panel, row, tag } from "@/components/ui/styles";
-import { useEffect, useState } from "react";
-import { api } from "@/libs/http";
-import type { Page } from "@/types";
-
-type Note = { id: string; message: string; is_read: boolean; created_at: string };
+import { useState } from "react";
+import { useNotifications } from "@/hooks/use-notifications";
+import { connectTelegram, markNotificationsRead } from "@/libs/api";
 
 export default function Notifications() {
-  const [notes, setNotes] = useState<Note[]>([]);
-  const [error, setError] = useState("");
+  const { notes, error: loadError } = useNotifications();
+  const [actionError, setError] = useState("");
+  const error = actionError || loadError;
   const fail = (e: Error) => setError(e.message);
-  const load = () => api<Page<Note>>("notifications/").then((p) => setNotes(p.results)).catch(fail);
-  useEffect(() => { load(); }, []);
 
   return (
     <>
       <div className={row}>
         <h1>Notifications</h1>
-        <button onClick={() => api("notifications/read/", {}).then(load).catch(fail)}>
+        <button onClick={() => markNotificationsRead().catch(fail)}>
           Mark all as read
         </button>
       </div>
       <p role="alert" className={note}>{error}</p>
       <div className={`${panel} ${row}`}>
         <span>Get class updates on Telegram.</span>
-        <button onClick={() => api<{ url: string }>("notifications/telegram/", {})
+        <button onClick={() => connectTelegram()
           .then((r) => location.assign(r.url)).catch(fail)}>Connect Telegram</button>
       </div>
       <br />

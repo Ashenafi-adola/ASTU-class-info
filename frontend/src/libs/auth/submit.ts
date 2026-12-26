@@ -22,7 +22,7 @@ export async function postAuth<T>(
         return {
             ok: false,
             status: 0,
-            detail: "Couldn't reach Astu-class info. Check your connection and tryp again.",
+            detail: "Couldn't reach ASTU Class Info. Check your connection and try again.",
             fieldErrors: {},
         }
     }
@@ -46,6 +46,6 @@ export async function postAuth<T>(
 
 function fallbackMessage(status: number): string | undefined{
     if (status === 429 ) return "Too many attempts. Wait a moment and try again.";
-    if (status >= 500) return "Astu-class info is having trouble right now. Try again shortly.";
+    if (status >= 500) return "ASTU Class Info is having trouble right now. Try again shortly.";
     return undefined
 }

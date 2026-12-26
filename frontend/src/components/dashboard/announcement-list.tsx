@@ -1,5 +1,5 @@
 import { empty, list, meta, tag } from "@/components/ui/styles";
-import type { Announcement, Course } from "@/types";
+import type { Announcement, Course } from "@/libs/types";
 
 export default function AnnouncementList({ items, courses }: { items: Announcement[]; courses: Course[] }) {
   if (!items.length) return <p className={empty}>No announcements yet.</p>;

@@ -1,7 +1,7 @@
 "use client";
 import { empty, meta } from "@/components/ui/styles";
-import { useRoom } from "@/hooks/useRoom";
-import type { Role } from "@/types";
+import { useRoom } from "@/hooks/use-classes";
+import type { Role } from "@/libs/types";
 
 // Display only: the backend enforces permissions.
 export default function RoleGuard({ allow, children }: { allow: Role[]; children: React.ReactNode }) {

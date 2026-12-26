@@ -1,100 +1,18 @@
 "use client";
+import MessageBubble from "@/components/discussion/message-bubble";
 import { chip, empty, icon, meta, note, quiet, tag } from "@/components/ui/styles";
-import { FileText, Paperclip, Send, Trash2, X } from "lucide-react";
+import { useAuth } from "@/context/auth-context";
+import { useDiscussion } from "@/hooks/use-discussion";
+import type { Message } from "@/libs/types";
+import { Paperclip, Send, X } from "lucide-react";
 import { useParams } from "next/navigation";
-import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { api, API, token } from "@/libs/http";
-import type { Page } from "@/types";
-
-type Message = { id: string; sender: string; sender_name: string; content: string;
-  is_deleted: boolean; created_at: string; attachments: { id: string; name: string }[] };
-
-// Adds or replaces by id, oldest first.
-const merge = (list: Message[], incoming: Message[]) =>
-  [...new Map([...list, ...incoming].map((m) => [m.id, m])).values()]
-    .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
 
 export default function Discussion() {
   const { id } = useParams<{ id: string }>();
-  const base = `discussions/${id}`;
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [me, setMe] = useState("");
-  const [text, setText] = useState("");
-  const [files, setFiles] = useState<File[]>([]);
-  const [online, setOnline] = useState(false);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [older, setOlder] = useState(0);
-  const stream = useRef<HTMLDivElement>(null);
-  const fail = useCallback((e: Error) => setError(e.message), []);
-  const lastId = messages.at(-1)?.id;
-
-  useEffect(() => { stream.current?.scrollTo(0, stream.current.scrollHeight); }, [lastId]);
-
-  useEffect(() => {
-    let ws: WebSocket | undefined;
-    let timer: ReturnType<typeof setTimeout>;
-    let closed = false;
-    api<{ id: string }>("accounts/me/").then((u) => setMe(u.id)).catch(fail);
-    async function connect() {
-      try {
-        const page = await api<Page<Message> & { next: string | null }>(`${base}/messages/`);
-        if (closed) return;
-        setMessages((list) => merge(list, page.results));
-        setOlder((n) => n || (page.next ? 2 : 0));
-        ws = new WebSocket(`${API.replace(/^http/, "ws")}/ws/classes/${id}/`, ["bearer", token()]);
-        ws.onopen = () => setOnline(true);
-        ws.onmessage = (e) => {
-          const data = JSON.parse(e.data);
-          if (data.message) setMessages((list) => merge(list, [data.message]));
-        };
-        ws.onclose = (e) => {
-          setOnline(false);
-          if (!closed && e.code !== 4403) timer = setTimeout(connect, 3000);
-        };
-      } catch (e) { fail(e as Error); }
-    }
-    connect();
-    return () => { closed = true; clearTimeout(timer); ws?.close(); };
-  }, [id, base, fail]);
-
-  async function send(e?: FormEvent) {
-    e?.preventDefault();
-    if (busy || (!text.trim() && !files.length)) return;
-    setBusy(true);
-    setError("");
-    const data = new FormData();
-    data.set("content", text);
-    files.forEach((f) => data.append("files", f));
-    try {
-      const message = await api<Message>(`${base}/messages/`, data);
-      setMessages((list) => merge(list, [message]));
-      setText("");
-      setFiles([]);
-    } catch (err) { fail(err as Error); }
-    setBusy(false);
-  }
-
-  function attach(chosen: File[]) {
-    const next = [...files, ...chosen];
-    if (next.length > 5 || next.some((f) => f.size > 10 * 1024 * 1024))
-      return setError("Up to 5 files, 10 MB each.");
-    setError("");
-    setFiles(next);
-  }
-
-  const download = (file: string) => api<{ url: string }>(`${base}/attachments/${file}/url/`)
-    .then((r) => location.assign(r.url)).catch(fail);
-
-  const loadOlder = () => api<Page<Message> & { next: string | null }>(`${base}/messages/?page=${older}`)
-    .then((p) => { setMessages((list) => merge(list, p.results)); setOlder(p.next ? older + 1 : -1); })
-    .catch(fail);
-
-  function remove(m: Message) {
-    if (!confirm("Delete this message?")) return;
-    api(`${base}/messages/${m.id}/`, undefined, "DELETE")
-      .then(() => setMessages((list) => merge(list, [{ ...m, is_deleted: true }]))).catch(fail);
-  }
+  const { user } = useAuth();
+  const me = user?.id;
+  const { messages, text, setText, files, setFiles, online, error, busy, older, stream,
+    send, attach, download, loadOlder, remove } = useDiscussion(id);
 
   const day = (m: Message) => new Date(m.created_at).toDateString();
 
@@ -110,21 +28,7 @@ export default function Discussion() {
         {messages.map((m, i) => (
           <div key={m.id} className="contents">
             {(i === 0 || day(messages[i - 1]) !== day(m)) && <span className={`${tag} my-[.6rem] self-center bg-soft`}>{day(m)}</span>}
-            <div className={`flex max-w-[min(80%,34rem)] items-end gap-[.55rem] ${m.sender === me ? "flex-row-reverse self-end" : ""}`}>
-              {m.sender !== me && <span className="grid size-8 flex-none place-items-center rounded-full bg-mark font-bold text-white">{m.sender_name.charAt(0)}</span>}
-              <div className={`min-w-0 border px-[.85rem] py-[.55rem] wrap-anywhere whitespace-pre-wrap ${m.sender === me
-                ? "rounded-[16px_16px_4px_16px] border-navy bg-navy text-white" : "rounded-[16px_16px_16px_4px] border-line bg-panel"}`}>
-                {m.sender !== me && <small className="block text-[.72rem] opacity-70"><b>{m.sender_name}</b></small>}
-                {m.is_deleted ? <em>Message deleted</em> : m.content}
-                <div>{!m.is_deleted && m.attachments.map((a) => (
-                  <button key={a.id} className={chip} onClick={() => download(a.id)}><FileText size={14} />{a.name}</button>
-                ))}</div>
-                <small className="block text-[.72rem] opacity-70">{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</small>
-                {m.sender === me && !m.is_deleted && (
-                  <button className={chip} aria-label="Delete message" onClick={() => remove(m)}><Trash2 size={13} /></button>
-                )}
-              </div>
-            </div>
+            <MessageBubble m={m} me={me} download={download} remove={remove} />
           </div>
         ))}
       </div>

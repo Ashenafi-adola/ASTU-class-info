@@ -9,7 +9,7 @@ const BLOCKED = () => NextResponse.json({ detail: "Request blocked." }, { status
  * Browsers always send `Sec-Fetch-Site` and (on POST/PUT/PATCH/DELETE) `Origin`,
  * so a cross-site page can't forge either. Extra hosts that are allowed to call
  * us (for example when a reverse proxy rewrites Host) go in ALLOWED_ORIGINS,
- * comma separated, e.g. "https://campushub.example.com".
+ * comma separated, e.g. "https://classinfo.example.com".
  */
 export function rejectCrossOrigin(request: Request): NextResponse | null {
     const site = request.headers.get("sec-fetch-site");
@@ -47,7 +47,7 @@ export function errorResponse(error: unknown): NextResponse {
         )
     }
     return NextResponse.json(
-        { detail: "Campus-hub is having trouble right now. Try again shortly" },
+        { detail: "ASTU Class Info is having trouble right now. Try again shortly" },
         { status: 502 },
     )
 }

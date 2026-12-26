@@ -19,9 +19,6 @@ export async function POST(request: Request) {
             throw new AuthApiError(400, { detail: "Enter a valid email and password." });
         }
         const { access, refresh, user } = await httpDriver.login({ email, password });
-        // if (!user.email_is_verified) {
-        //     throw new AuthApiError(403, {"detail": "Verify your account to singin."})
-        // }
         const res = NextResponse.json({ user });
         setSessionCookies(res, {access, refresh });
         return res

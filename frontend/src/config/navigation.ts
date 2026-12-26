@@ -1,5 +1,5 @@
 import { Bell, BookOpen, LayoutGrid, MessageCircle, Send, UserCog, Users } from "lucide-react";
-import type { Classroom, Role } from "@/types";
+import type { Classroom, Role } from "@/libs/types";
 
 export const ROLE_LABEL: Record<Role, string> =
   { student: "Student", representative: "Class representative", lecturer: "Lecturer" };

@@ -1,22 +1,17 @@
 "use client";
 import { list, meta, panel, quiet, row, split } from "@/components/ui/styles";
-import { useCallback, useEffect, useState } from "react";
-import Form from "@/components/ui/Form";
-import { api } from "@/libs/http";
-import { useRoom } from "@/hooks/useRoom";
-
-type Course = { id: string; code: string; name: string; lecturer_name: string | null };
+import { useState } from "react";
+import Form from "@/components/ui/form";
+import { useCourses } from "@/hooks/use-class-content";
+import { useRoom } from "@/hooks/use-classes";
+import { createClassCode, createCourse, inviteLecturer, removeLecturer } from "@/libs/api";
 
 export default function Courses() {
   const room = useRoom();
-  const [courses, setCourses] = useState<Course[]>([]);
+  const { courses } = useCourses(room?.id);
   const [invite, setInvite] = useState("");
-  const load = useCallback(async () => {
-    if (room) await api<Course[]>(`courses/${room.id}/`).then(setCourses).catch(console.error);
-  }, [room]);
-  useEffect(() => { load(); }, [load]);
 
-  const issue = (path: string, label: string) => api<{ code: string }>(path, {})
+  const issue = (request: Promise<{ code: string }>, label: string) => request
     .then((r) => setInvite(`${label}: ${r.code}`)).catch((e) => setInvite(e.message));
 
   if (!room) return null;
@@ -25,7 +20,7 @@ export default function Courses() {
       <h1>Courses & invites</h1>
       <div className={`${panel} ${row}`}>
         <span>{invite || "Codes last 7 days. A new code replaces the old one."}</span>
-        <button onClick={() => issue(`classes/${room.id}/code/`, "Student code")}>Invite students</button>
+        <button onClick={() => issue(createClassCode(room.id), "Student code")}>Invite students</button>
       </div>
       <br />
       <div className={split}>
@@ -36,12 +31,12 @@ export default function Courses() {
             {c.lecturer_name ? (
               <button className={quiet} onClick={() => {
                 if (confirm(`Remove ${c.lecturer_name}?`))
-                  api(`courses/${room.id}/${c.id}/lecturer/`, undefined, "DELETE").then(load)
+                  removeLecturer(room.id, c.id)
                     .catch((e) => setInvite(e.message));
               }}>Remove lecturer</button>
             ) : (
               <button className={quiet}
-                onClick={() => issue(`courses/${room.id}/${c.id}/lecturer/`, `${c.code} lecturer code`)}>
+                onClick={() => issue(inviteLecturer(room.id, c.id), `${c.code} lecturer code`)}>
                 Invite lecturer
               </button>
             )}
@@ -51,7 +46,7 @@ export default function Courses() {
           <h2>Add a course</h2>
           <Form submit="Add course"
             fields={[{ name: "code", label: "Course code" }, { name: "name", label: "Course name" }]}
-            onSubmit={async (v) => { await api(`courses/${room.id}/`, v); await load(); return "Added."; }} />
+            onSubmit={async (v) => { await createCourse(room.id, v); return "Added."; }} />
         </section>
       </div>
     </>

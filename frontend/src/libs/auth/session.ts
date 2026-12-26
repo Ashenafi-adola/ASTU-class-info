@@ -1,34 +1,21 @@
+import { ACCESS_COOKIES, ACCESS_MAX_AGE, cookieOptions, REFRESH_COOKIES, REFRESH_MAX_AGE } from "./cookies";
 import { NextResponse } from "next/server";
 import { AuthTokens, AuthUser } from "./types";
 import { cookies } from "next/headers";
 import { httpDriver } from "./http-driver";
 import { cache } from "react";
 
-const SECURE_COOKIES = process.env.NODE_ENV === "production";
-const PREFIX = SECURE_COOKIES ? "__Host-" : "";
-
-export const ACCESS_COOKIES = `${PREFIX}astu_class_info_access`;
-export const REFRESH_COOKIES = `${PREFIX}astu_class_info_refresh`;
-
-function options(maxAge: number) {
-    return {
-        httpOnly: true,
-        secure: SECURE_COOKIES,
-        sameSite: "lax" as const,
-        path: "/",
-        maxAge,
-    };
-}
+export { ACCESS_COOKIES, REFRESH_COOKIES };
 
 export function setSessionCookies(res: NextResponse, tokens: AuthTokens): void {
-    res.cookies.set(ACCESS_COOKIES, tokens.access, options(15 * 60));
-    res.cookies.set(REFRESH_COOKIES, tokens.refresh, options(14 * 24 * 60 * 60));
+    res.cookies.set(ACCESS_COOKIES, tokens.access, cookieOptions(ACCESS_MAX_AGE));
+    res.cookies.set(REFRESH_COOKIES, tokens.refresh, cookieOptions(REFRESH_MAX_AGE));
 }
 
 
 export function clearSessionCookies(res: NextResponse): void {
-    res.cookies.set(ACCESS_COOKIES, "", options(0));
-    res.cookies.set(REFRESH_COOKIES, "", options(0));
+    res.cookies.set(ACCESS_COOKIES, "", cookieOptions(0));
+    res.cookies.set(REFRESH_COOKIES, "", cookieOptions(0));
 }
 
 export async function readSession(): Promise<{access?: string, refresh?: string}> {

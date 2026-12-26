@@ -1,15 +1,13 @@
 "use client";
-import { useEffect, useState } from "react";
-import Form from "@/components/ui/Form";
-import { api } from "@/libs/http";
+import { useSyncExternalStore } from "react";
+import Form from "@/components/ui/form";
+import { confirmPasswordReset, requestPasswordReset } from "@/libs/api";
 
 export default function ResetPassword() {
-  const [link, setLink] = useState<{ uid: string; token: string } | null>(null);
-  useEffect(() => {
-    const q = new URLSearchParams(location.search);
-    const uid = q.get("uid"), token = q.get("token");
-    if (uid && token) setLink({ uid, token });
-  }, []);
+  // Empty on the server, the real query string once in the browser.
+  const q = new URLSearchParams(useSyncExternalStore(() => () => {}, () => location.search, () => ""));
+  const uid = q.get("uid"), token = q.get("token");
+  const link = uid && token ? { uid, token } : null;
 
   return (
     <>
@@ -17,13 +15,11 @@ export default function ResetPassword() {
       {link ? (
         <Form key="confirm" submit="Change password"
           fields={[{ name: "password", label: "New password", type: "password" }]}
-          onSubmit={async (v) => (await api<{ detail: string }>(
-            "accounts/password-reset/confirm/", { ...link, ...v })).detail} />
+          onSubmit={async (v) => (await confirmPasswordReset({ ...link, ...v })).detail} />
       ) : (
         <Form key="request" submit="Send reset link"
           fields={[{ name: "email", label: "University email", type: "email" }]}
-          onSubmit={async (v) => (await api<{ detail: string }>(
-            "accounts/password-reset/", v)).detail} />
+          onSubmit={async (v) => (await requestPasswordReset(v)).detail} />
       )}
     </>
   );
