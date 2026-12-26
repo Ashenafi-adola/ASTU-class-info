@@ -85,11 +85,16 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["apps.common.permissions.IsVerified"],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
-    "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.ScopedRateThrottle"],
+    "DEFAULT_THROTTLE_CLASSES": ["apps.common.throttling.ClientScopedRateThrottle"],
     "DEFAULT_THROTTLE_RATES": {"auth": "20/min", "join": "10/min"},
+    # Reverse proxies in front of Django. With 0, a caller cannot fake X-Forwarded-For.
+    "NUM_PROXIES": int(env("NUM_PROXIES", "0")),
 }
 SIMPLE_JWT = {"ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
               "REFRESH_TOKEN_LIFETIME": timedelta(days=7)}
+
+# Shared with the Next.js server so it can report the visitor's IP.
+PROXY_SECRET = env("PROXY_SECRET", "")
 
 CORS_ALLOWED_ORIGINS = csv("CORS_ALLOWED_ORIGINS", "http://localhost:3000")
 CSRF_TRUSTED_ORIGINS = csv("CSRF_TRUSTED_ORIGINS")

@@ -50,6 +50,8 @@ def store(f, folder):
 
 def signed_url(public_id, seconds=300):
     """Call only after an authorization check."""
+    if not settings.CLOUDINARY_URL:
+        raise ValidationError("File storage is not configured (set CLOUDINARY_URL).")
     return cloudinary.utils.private_download_url(
         public_id, "", resource_type="raw", type="authenticated",
         expires_at=int(time.time()) + seconds)
