@@ -4,8 +4,8 @@ import type { Course, Resource } from "@/libs/types";
 
 const size = (n: number) => n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.ceil(n / 1024)} KB`;
 
-export default function ResourceList({ items, courses }:
-  { items: Resource[]; courses: Course[] }) {
+export default function ResourceList({ items, courses, onDownload }:
+  { items: Resource[]; courses: Course[]; onDownload: (file: string) => void }) {
   if (!items.length) return <p className={empty}>No files yet.</p>;
   return (
     <ul className={list}>{items.flatMap((r) => r.files.map((f) => (
@@ -13,7 +13,7 @@ export default function ResourceList({ items, courses }:
         <span className={`${ico} bg-soft text-accent`}><FileText size={16} /></span>
         <div className="min-w-0 flex-1"><strong>{f.original_name}</strong><div className={meta}>
           {courses.find((c) => c.id === r.course)?.name ?? "Class-wide"} · {size(f.size_bytes)}</div></div>
-        <button className={plain} aria-label={`Download ${f.original_name}`} title="Downloads are unavailable for sample data." disabled>
+        <button className={plain} aria-label={`Download ${f.original_name}`} title="Download" onClick={() => onDownload(f.id)}>
           <Download size={16} />
         </button>
       </li>)))}</ul>

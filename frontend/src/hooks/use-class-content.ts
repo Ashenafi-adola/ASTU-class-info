@@ -10,13 +10,13 @@ export function useCourses(room?: string) {
     return { courses: data ?? [], error };
 }
 
-export function useAnnouncements(room: string) {
-    const { data, error } = useQuery(`announcements:${room}`, () => listAnnouncements(room), FRESH);
+export function useAnnouncements(room?: string) {
+    const { data, error } = useQuery(`announcements:${room}`, () => listAnnouncements(room!), { ...FRESH, enabled: !!room });
     return { announcements: data?.results ?? [], error };
 }
 
-export function useResources(room: string) {
-    const { data, error } = useQuery(`resources:${room}`, () => listResources(room), FRESH);
+export function useResources(room?: string) {
+    const { data, error } = useQuery(`resources:${room}`, () => listResources(room!), { ...FRESH, enabled: !!room });
     return { resources: data?.results ?? [], error };
 }
 

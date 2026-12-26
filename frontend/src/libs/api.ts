@@ -66,8 +66,9 @@ export const confirmPasswordReset = (body: object) =>
 
 /* Classes and universities */
 export const listClasses = () => request<Page<Classroom>>("/classes");
-export const createClass = (body: object) => mutate("classes", "/classes", { body });
-export const joinClass = (body: object) => mutate("classes", "/classes/join", { body });
+export const createClass = (body: object) => mutate<Classroom>("classes", "/classes", { body });
+export const joinClass = (body: object) => mutate<Classroom>("classes", "/classes/join", { body });
+export const leaveClass = (room: string) => mutate<null>("classes", `/classes/${room}/leave`, { body: {} });
 export const createClassCode = (room: string) =>
     request<{ code: string }>(`/classes/${room}/code`, { body: {} });
 export const listMembers = (room: string) => request<Member[]>(`/classes/${room}/members`);
@@ -91,6 +92,9 @@ export async function uploadResource(room: string, body: FormData) {
     await upload(`/resources/${room}/`, body);
     invalidateQuery(`resources:${room}`);
 }
+
+export const getFileUrl = (room: string, file: string) =>
+    request<{ url: string }>(`/resources/${room}/files/${file}/url`);
 
 /* Discussions */
 export const listMessages = (room: string, page?: number) =>

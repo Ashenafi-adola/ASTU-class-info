@@ -25,8 +25,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const [folded, setFolded] = useState(false);
   const { user } = useAuth();
   const name = user ? [user.first_name, user.last_name].filter(Boolean).join(" ") : "";
-  // The dashboard still shows sample data, so it doesn't request the class list itself.
-  const { classes: rooms } = useClasses(!auth && path !== "/dashboard");
+  const { classes: rooms } = useClasses(!auth);
   const room = !auth && rooms.length ? pickRoom(rooms) : undefined;
 
   // Close the mobile drawer after navigating.

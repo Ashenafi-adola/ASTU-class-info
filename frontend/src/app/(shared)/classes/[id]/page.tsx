@@ -1,11 +1,14 @@
 "use client";
-import { empty as blank, list, meta, note, panel, row, tag } from "@/components/ui/styles";
+import { chip, empty as blank, list, meta, note, panel, quiet, row, tag } from "@/components/ui/styles";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { useAnnouncements, useCourses, useResources } from "@/hooks/use-class-content";
 import { useClasses } from "@/hooks/use-classes";
-import { createClassCode } from "@/libs/api";
+import { createClassCode, leaveClass } from "@/libs/api";
+import { downloadFile } from "@/libs/download";
+import { openRoom } from "@/libs/open-room";
+import { Download } from "lucide-react";
 
 export default function ClassPage() {
   const { id } = useParams<{ id: string }>();
@@ -37,6 +40,11 @@ export default function ClassPage() {
         )}
       </div>
       <p role="alert" className={note}>{error}</p>
+      {(role === "student" || role === "representative") && (
+        <button className={quiet} onClick={() => {
+          if (confirm("Leave this class?")) leaveClass(id).then(() => openRoom()).catch((e) => setError(e.message));
+        }}>Leave class</button>
+      )}
       {role === "representative" && (
         <div className={`${panel} ${row}`}>
           <span>{code ? <>Class code: <strong>{code}</strong></> : "Invite students with a class code."}</span>
@@ -62,7 +70,11 @@ export default function ClassPage() {
       {tab === "Resources" && (resources.length ? (
         <ul className={list}>{resources.map((r) => (
           <li key={r.id} className={row}>
-            <div><strong>{r.title}</strong><div className={meta}>{r.category}</div></div>
+            <div><strong>{r.title}</strong><div className={meta}>{r.category}</div>
+              {r.files.map((f) => (
+                <button key={f.id} className={chip} onClick={() => downloadFile(id, f.id)}><Download size={13} />{f.original_name}</button>
+              ))}
+            </div>
             <span className={`${tag} bg-soft`}>{where(r.course)}</span>
           </li>
         ))}</ul>
