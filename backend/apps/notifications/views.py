@@ -39,6 +39,10 @@ class MarkRead(APIView):
 
 
 class TelegramView(APIView):
+    def get(self, request):
+        linked = TelegramLink.objects.filter(user=request.user, is_active=True).exists()
+        return Response({"connected": linked})
+
     def post(self, request):
         code = services.issue_link_code(request.user)
         return Response(

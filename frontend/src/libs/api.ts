@@ -124,4 +124,5 @@ export const appointRepresentative = (room: string, member_id: string) =>
 /* Notifications */
 export const listNotifications = () => request<Page<Notice>>("/notifications");
 export const markNotificationsRead = () => mutate("notifications", "/notifications/read", { body: {} });
+export const getTelegramStatus = () => request<{ connected: boolean }>("/notifications/telegram");
 export const connectTelegram = () => request<{ url: string }>("/notifications/telegram", { body: {} });
