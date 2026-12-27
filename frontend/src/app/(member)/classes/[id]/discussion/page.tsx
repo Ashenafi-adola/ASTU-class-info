@@ -4,7 +4,7 @@ import { chip, empty, icon, meta, note, quiet, tag } from "@/components/ui/style
 import { useAuth } from "@/context/auth-context";
 import { useDiscussion } from "@/hooks/use-discussion";
 import type { Message } from "@/libs/types";
-import { Paperclip, Send, X } from "lucide-react";
+import { LoaderCircle, Paperclip, Send, X } from "lucide-react";
 import { useParams } from "next/navigation";
 
 export default function Discussion() {
@@ -50,7 +50,7 @@ export default function Discussion() {
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); }
             }} />
-          <button className={`${icon} border-navy! bg-navy! text-white!`} aria-label="Send" disabled={busy}><Send size={18} /></button>
+          <button className={`${icon} border-navy! bg-navy! text-white!`} aria-label="Send" disabled={busy} aria-busy={busy}>{busy ? <LoaderCircle size={18} className="animate-spin" /> : <Send size={18} />}</button>
         </div>
       </form>
     </div>

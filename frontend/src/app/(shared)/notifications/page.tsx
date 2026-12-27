@@ -1,13 +1,14 @@
 "use client";
 import { empty, list, meta, note, panel, row, tag } from "@/components/ui/styles";
 import { useState } from "react";
-import { useNotifications } from "@/hooks/use-notifications";
+import { useNotifications, useTelegramStatus } from "@/hooks/use-notifications";
 import { connectTelegram, markNotificationsRead } from "@/libs/api";
 
 export default function Notifications() {
   const { notes, error: loadError } = useNotifications();
   const [actionError, setError] = useState("");
-  const error = actionError || loadError;
+  const telegram = useTelegramStatus();
+  const error = actionError || loadError || telegram.error;
   const fail = (e: Error) => setError(e.message);
 
   return (
@@ -20,9 +21,16 @@ export default function Notifications() {
       </div>
       <p role="alert" className={note}>{error}</p>
       <div className={`${panel} ${row}`}>
-        <span>Get class updates on Telegram.</span>
-        <button onClick={() => connectTelegram()
-          .then((r) => location.assign(r.url)).catch(fail)}>Connect Telegram</button>
+        {telegram.connected ? <>
+          <span>Class updates are sent to your Telegram.</span>
+          <span className={`${tag} bg-soft text-teal`}>Connected</span>
+        </> : <>
+          <span>Get class updates on Telegram.</span>
+          {telegram.connected === false && (
+            <button onClick={() => connectTelegram()
+              .then((r) => location.assign(r.url)).catch(fail)}>Connect Telegram</button>
+          )}
+        </>}
       </div>
       <br />
       {notes.length ? <ul className={list}>{notes.map((n) => (

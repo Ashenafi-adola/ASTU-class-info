@@ -21,7 +21,7 @@ export default function Register() {
           { name: "password_confirm", label: "Confirm password", type: "password" },
         ]}
         onSubmit={async ({ password_confirm, ...v }) => {
-          if (v.password !== password_confirm) return "Passwords do not match.";
+          if (v.password !== password_confirm) throw new Error("Passwords do not match.");
           return (await register(v as UserRegistrationData)).detail;
         }} />
       <p className="text-center text-muted">Already have an account? <Link href="/">Log in</Link></p>
