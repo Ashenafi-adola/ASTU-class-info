@@ -67,4 +67,5 @@ class User(BaseModel, AbstractBaseUser, PermissionsMixin):
 class UserProfile(BaseModel):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile")
     student_id = models.CharField(max_length=30, blank=True, null=True, unique=True)
-    profile_picture = models.ImageField(upload_to="profile/", blank=True)
+    profile_picture = models.ImageField(upload_to="profile/", blank=True)  # unused
+    picture_id = models.CharField(max_length=255, blank=True, default="")  # Cloudinary

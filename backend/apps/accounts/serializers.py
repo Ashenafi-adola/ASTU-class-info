@@ -4,6 +4,8 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from rest_framework import serializers
 
+from apps.common import files
+
 from .models import User, UserProfile
 
 
@@ -57,6 +59,14 @@ class MeSerializer(serializers.ModelSerializer):
         source="profile.student_id", read_only=True, default=None
     )
 
+    picture_url = serializers.SerializerMethodField()
+
+    def get_picture_url(self, user):
+        profile = getattr(user, "profile", None)
+        if not (profile and profile.picture_id and settings.CLOUDINARY_URL):
+            return None
+        return files.signed_url(profile.picture_id, seconds=3600)
+
     class Meta:
         model = User
         fields = [
@@ -68,5 +78,6 @@ class MeSerializer(serializers.ModelSerializer):
             "role",
             "is_staff",
             "student_id",
+            "picture_url",
         ]
         read_only_fields = ["email", "role", "is_staff"]
