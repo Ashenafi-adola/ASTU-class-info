@@ -1,5 +1,5 @@
 "use client";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { note as muted } from "./styles";
 
@@ -12,16 +12,22 @@ export default function Form({ fields, submit, onSubmit }: {
 }) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [show, setShow] = useState(false);
 
   async function handle(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const form = new FormData(e.currentTarget);
+    const element = e.currentTarget; // React clears currentTarget after an await
+    const form = new FormData(element);
     setBusy(true);
     setNote("");
+    setFailed(false);
     try {
       setNote((await onSubmit(Object.fromEntries(form) as Record<string, string>, form)) ?? "");
+      element.reset(); // only after success, so a failed attempt keeps what was typed
+      setShow(false);
     } catch (err) {
+      setFailed(true);
       setNote((err as Error).message);
     } finally {
       setBusy(false);
@@ -50,8 +56,11 @@ export default function Form({ fields, submit, onSubmit }: {
           )}
         </label>
       ))}
-      <button disabled={busy}>{submit}</button>
-      <p role="status" className={muted}>{note}</p>
+      <button disabled={busy} aria-busy={busy} className="inline-flex items-center justify-center gap-2">
+        {busy && <LoaderCircle size={16} className="animate-spin" aria-hidden />}
+        {submit}
+      </button>
+      <p role="status" className={failed ? "m-0 text-red-600 empty:hidden dark:text-red-400" : muted}>{note}</p>
     </form>
   );
 }
