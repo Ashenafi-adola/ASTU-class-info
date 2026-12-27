@@ -28,4 +28,5 @@ urlpatterns = [
     path("password-reset/", views.PasswordResetView.as_view()),
     path("password-reset/confirm/", views.PasswordResetConfirmView.as_view()),
     path("me/", views.MeView.as_view()),
+    path("me/picture/", views.PictureView.as_view()),
 ]

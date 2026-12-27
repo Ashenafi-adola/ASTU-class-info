@@ -8,10 +8,11 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common import files
 from apps.common.email import send_email
 
 from . import tokens
-from .models import User
+from .models import User, UserProfile
 from .serializers import MeSerializer, RegisterSerializer
 
 
@@ -111,3 +112,19 @@ class MeView(generics.RetrieveUpdateAPIView):
 
     def get_object(self):
         return self.request.user
+
+
+class PictureView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        upload = request.FILES.get("picture")
+        if not upload or not upload.name.lower().endswith(
+            (".jpg", ".jpeg", ".png", ".webp")
+        ):
+            raise ValidationError("Choose a JPG, PNG or WEBP picture.")
+        stored = files.store(upload, "profiles")  # checks content and the 10 MB limit
+        UserProfile.objects.update_or_create(
+            user=request.user, defaults={"picture_id": stored["cloudinary_public_id"]}
+        )
+        return Response(status=204)
