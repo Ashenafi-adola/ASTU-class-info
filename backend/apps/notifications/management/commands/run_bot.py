@@ -1,4 +1,5 @@
 """Telegram bot (long polling): python manage.py run_bot"""
+
 import logging
 
 from asgiref.sync import sync_to_async
@@ -10,8 +11,10 @@ from telegram.ext import Application, CommandHandler, ContextTypes, filters
 
 from apps.notifications import services
 
-HELP = ("To link your account, open Notifications in ASTU Class Info and press "
-        "Connect Telegram.\n/stop turns notifications off.")
+HELP = (
+    "To link your account, open Notifications in ASTU Class Info and press "
+    "Connect Telegram.\n/stop turns notifications off."
+)
 
 
 async def db(func, *args):
@@ -28,12 +31,15 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     user = await db(services.link_chat, context.args[0], update.effective_chat.id)
     await update.message.reply_text(
-        f"Linked. Hi {user.full_name}!" if user else "That link is invalid or expired.")
+        f"Linked. Hi {user.full_name}!" if user else "That link is invalid or expired."
+    )
 
 
 async def stop(update: Update, context: ContextTypes.DEFAULT_TYPE):
     removed = await db(services.unlink_chat, update.effective_chat.id)
-    await update.message.reply_text("Notifications off." if removed else "No account is linked.")
+    await update.message.reply_text(
+        "Notifications off." if removed else "No account is linked."
+    )
 
 
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -52,9 +58,14 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         if not settings.TELEGRAM_BOT_TOKEN:
-            raise CommandError("Set TELEGRAM_BOT_TOKEN in backend/.env (get it from @BotFather).")
+            raise CommandError(
+                "Set TELEGRAM_BOT_TOKEN in backend/.env (get it from @BotFather)."
+            )
         logging.basicConfig(level=logging.INFO)
-        logging.getLogger("httpx").setLevel(logging.WARNING)  # request URLs contain the token
+        logging.getLogger("httpx").setLevel(
+            logging.WARNING
+        )  # request URLs contain the token
         self.stdout.write("Bot is running. Press Ctrl+C to stop.")
         build_application(settings.TELEGRAM_BOT_TOKEN).run_polling(
-            allowed_updates=[Update.MESSAGE])
+            allowed_updates=[Update.MESSAGE]
+        )

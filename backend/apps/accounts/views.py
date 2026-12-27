@@ -27,8 +27,12 @@ class Public(APIView):
 
 
 def send_verification(user):
-    link = f"{settings.FRONTEND_URL}/verify-email?token={tokens.verification_token(user)}"
-    send_email(user.email, "Verify your ASTU Class Info account", f"Open to verify: {link}")
+    link = (
+        f"{settings.FRONTEND_URL}/verify-email?token={tokens.verification_token(user)}"
+    )
+    send_email(
+        user.email, "Verify your ASTU Class Info account", f"Open to verify: {link}"
+    )
 
 
 def find_user(email, **filters):
@@ -65,7 +69,9 @@ class ResendVerificationView(Public):
         user = find_user(self.field("email"), is_email_verified=False, is_active=True)
         if user:
             send_verification(user)
-        return Response({"detail": "If the account needs verification, a link was sent."})
+        return Response(
+            {"detail": "If the account needs verification, a link was sent."}
+        )
 
 
 class PasswordResetView(Public):
@@ -81,7 +87,9 @@ class PasswordResetView(Public):
 class PasswordResetConfirmView(Public):
     def post(self, request):
         try:
-            user = User.objects.filter(pk=self.field("uid") or None, is_active=True).first()
+            user = User.objects.filter(
+                pk=self.field("uid") or None, is_active=True
+            ).first()
         except (DjangoValidationError, ValueError, TypeError):
             user = None
         token = self.field("token")

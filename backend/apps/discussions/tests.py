@@ -16,8 +16,11 @@ def url(world, pk=None):
 def connects(token, room):
     async def run():
         ws = WebsocketCommunicator(
-            application, f"/ws/classes/{room.id}/",
-            headers=[(b"origin", b"http://localhost:3000")], subprotocols=["bearer", str(token)])
+            application,
+            f"/ws/classes/{room.id}/",
+            headers=[(b"origin", b"http://localhost:3000")],
+            subprotocols=["bearer", str(token)],
+        )
         ok, _ = await ws.connect()
         await ws.disconnect()
         return ok
@@ -42,7 +45,10 @@ def test_websocket_access(world):
 def test_edit_own_message_only(api, world):
     pk = api(world["student"]).post(url(world), {"content": "hi"}).data["id"]
     assert api(world["rep"]).patch(url(world, pk), {"content": "no"}).status_code == 403
-    assert api(world["student"]).patch(url(world, pk), {"content": "yo"}).status_code == 200
+    assert (
+        api(world["student"]).patch(url(world, pk), {"content": "yo"}).status_code
+        == 200
+    )
 
 
 def test_rep_can_delete_and_content_is_hidden(api, world):

@@ -6,5 +6,13 @@ from .models import Report
 class ReportSerializer(serializers.ModelSerializer):
     class Meta:
         model = Report
-        fields = ["id", "target_type", "target_id", "reason", "details", "status", "created_at"]
+        fields = [
+            "id",
+            "target_type",
+            "target_id",
+            "reason",
+            "details",
+            "status",
+            "created_at",
+        ]
         read_only_fields = ["status"]

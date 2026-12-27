@@ -1,4 +1,5 @@
 """WebSocket chat. The JWT travels as a subprotocol: new WebSocket(url, ["bearer", token])."""
+
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 from rest_framework.exceptions import APIException
@@ -28,7 +29,9 @@ def authorize(token, classroom_id):
 class DiscussionConsumer(AsyncJsonWebsocketConsumer):
     async def connect(self):
         protocols = self.scope.get("subprotocols", [])
-        self.token = protocols[1] if len(protocols) == 2 and protocols[0] == "bearer" else ""
+        self.token = (
+            protocols[1] if len(protocols) == 2 and protocols[0] == "bearer" else ""
+        )
         self.classroom_id = self.scope["url_route"]["kwargs"]["classroom_id"]
         if not await authorize(self.token, self.classroom_id):
             await self.close(code=4403)
@@ -48,7 +51,9 @@ class DiscussionConsumer(AsyncJsonWebsocketConsumer):
             return
         content = data.get("content") if isinstance(data, dict) else None
         if not isinstance(content, str):
-            await self.send_json({"kind": "error", "detail": "Send {\"content\": \"...\"}."})
+            await self.send_json(
+                {"kind": "error", "detail": 'Send {"content": "..."}.'}
+            )
             return
         try:
             await database_sync_to_async(services.create_message)(*context, content)

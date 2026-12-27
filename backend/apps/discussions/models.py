@@ -12,8 +12,9 @@ class DiscussionMessage(BaseModel):
 
 
 class MessageAttachment(BaseModel):
-    message = models.ForeignKey(DiscussionMessage, on_delete=models.CASCADE,
-                                related_name="attachments")
+    message = models.ForeignKey(
+        DiscussionMessage, on_delete=models.CASCADE, related_name="attachments"
+    )
     cloudinary_public_id = models.CharField(max_length=300)
     original_name = models.CharField(max_length=255)
     mime_type = models.CharField(max_length=150)

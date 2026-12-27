@@ -10,8 +10,15 @@ from .models import Notification, TelegramLink
 class NotificationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Notification
-        fields = ["id", "classroom", "notification_type", "reference_id", "message",
-                  "is_read", "created_at"]
+        fields = [
+            "id",
+            "classroom",
+            "notification_type",
+            "reference_id",
+            "message",
+            "is_read",
+            "created_at",
+        ]
 
 
 class NotificationList(generics.ListAPIView):
@@ -19,8 +26,10 @@ class NotificationList(generics.ListAPIView):
 
     def get_queryset(self):
         return Notification.objects.filter(
-            recipient=self.request.user, classroom__memberships__user=self.request.user,
-            classroom__memberships__status="active")
+            recipient=self.request.user,
+            classroom__memberships__user=self.request.user,
+            classroom__memberships__status="active",
+        )
 
 
 class MarkRead(APIView):
@@ -32,7 +41,9 @@ class MarkRead(APIView):
 class TelegramView(APIView):
     def post(self, request):
         code = services.issue_link_code(request.user)
-        return Response({"url": f"https://t.me/{settings.TELEGRAM_BOT_USERNAME}?start={code}"})
+        return Response(
+            {"url": f"https://t.me/{settings.TELEGRAM_BOT_USERNAME}?start={code}"}
+        )
 
     def delete(self, request):
         TelegramLink.objects.filter(user=request.user).delete()

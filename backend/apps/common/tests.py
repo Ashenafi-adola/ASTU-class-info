@@ -6,19 +6,25 @@ from apps.common import access
 from apps.common.files import validate_upload
 
 
-@pytest.mark.parametrize("name,data,mime", [
-    ("a.pdf", b"%PDF-1.7", "application/pdf"),
-    ("a.txt", b"hello", "text/plain"),
-])
+@pytest.mark.parametrize(
+    "name,data,mime",
+    [
+        ("a.pdf", b"%PDF-1.7", "application/pdf"),
+        ("a.txt", b"hello", "text/plain"),
+    ],
+)
 def test_valid_files(name, data, mime):
     validate_upload(SimpleUploadedFile(name, data, mime))
 
 
-@pytest.mark.parametrize("name,data,mime", [
-    ("a.exe", b"MZ", "application/octet-stream"),
-    ("a.pdf", b"not a pdf", "application/pdf"),
-    ("a.pdf", b"%PDF" + b"0" * (10 * 1024 * 1024), "application/pdf"),
-])
+@pytest.mark.parametrize(
+    "name,data,mime",
+    [
+        ("a.exe", b"MZ", "application/octet-stream"),
+        ("a.pdf", b"not a pdf", "application/pdf"),
+        ("a.pdf", b"%PDF" + b"0" * (10 * 1024 * 1024), "application/pdf"),
+    ],
+)
 def test_invalid_files(name, data, mime):
     with pytest.raises(ValidationError):
         validate_upload(SimpleUploadedFile(name, data, mime))

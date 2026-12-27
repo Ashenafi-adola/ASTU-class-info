@@ -14,4 +14,12 @@ class ResourceSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Resource
-        fields = ["id", "course", "title", "description", "category", "files", "created_at"]
+        fields = [
+            "id",
+            "course",
+            "title",
+            "description",
+            "category",
+            "files",
+            "created_at",
+        ]

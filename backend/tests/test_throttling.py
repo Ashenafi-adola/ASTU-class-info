@@ -9,9 +9,16 @@ def test_auth_limit_is_per_visitor_behind_the_proxy(settings):
     cache.clear()
 
     def login(ip, secret="s3cret"):
-        return APIClient().post(
-            "/api/accounts/login/", {"email": "a@astu.edu.et", "password": "x"},
-            HTTP_X_PROXY_SECRET=secret, HTTP_X_CLIENT_IP=ip).status_code
+        return (
+            APIClient()
+            .post(
+                "/api/accounts/login/",
+                {"email": "a@astu.edu.et", "password": "x"},
+                HTTP_X_PROXY_SECRET=secret,
+                HTTP_X_CLIENT_IP=ip,
+            )
+            .status_code
+        )
 
     assert [login("10.0.0.1") for _ in range(21)][-1] == 429
     assert login("10.0.0.2") == 401  # another visitor is not blocked

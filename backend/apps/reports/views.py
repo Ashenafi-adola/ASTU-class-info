@@ -25,19 +25,29 @@ class AdminQueue(generics.ListAPIView):
     serializer_class = ReportSerializer
 
     def get_queryset(self):
-        return (Report.objects.filter(status="escalated")
-                | Report.objects.filter(status="pending").exclude(target_type="message"))
+        return Report.objects.filter(status="escalated") | Report.objects.filter(
+            status="pending"
+        ).exclude(target_type="message")
 
 
 class ClassQueue(ScopedView):
     def get(self, request, classroom_id):
         classroom = self.classroom()
         access.require_rep(request.user, classroom)
-        ids = DiscussionMessage.objects.filter(classroom=classroom).exclude(
-            sender=request.user).values("pk")
-        reports = Report.objects.filter(target_type="message", status="pending", target_id__in=ids)
-        return Response([{**ReportSerializer(r).data, "context": services.message_context(r)}
-                         for r in reports])
+        ids = (
+            DiscussionMessage.objects.filter(classroom=classroom)
+            .exclude(sender=request.user)
+            .values("pk")
+        )
+        reports = Report.objects.filter(
+            target_type="message", status="pending", target_id__in=ids
+        )
+        return Response(
+            [
+                {**ReportSerializer(r).data, "context": services.message_context(r)}
+                for r in reports
+            ]
+        )
 
 
 class AdminReport(APIView):
@@ -63,5 +73,10 @@ class ActivityList(APIView):
     permission_classes = [IsSystemAdmin]
 
     def get(self, request):
-        return Response(list(ActivityLog.objects.values(
-            "actor__email", "action", "target_type", "target_id", "created_at")[:200]))
+        return Response(
+            list(
+                ActivityLog.objects.values(
+                    "actor__email", "action", "target_type", "target_id", "created_at"
+                )[:200]
+            )
+        )

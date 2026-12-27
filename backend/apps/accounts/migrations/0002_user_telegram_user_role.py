@@ -17,7 +17,11 @@ class Migration(migrations.Migration):
             model_name="user",
             name="role",
             field=models.CharField(
-                choices=[("student", "Student"), ("teacher", "Teacher"), ("admin", "Admin")],
+                choices=[
+                    ("student", "Student"),
+                    ("teacher", "Teacher"),
+                    ("admin", "Admin"),
+                ],
                 default="student",
                 max_length=20,
             ),

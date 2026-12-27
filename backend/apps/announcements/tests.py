@@ -19,7 +19,10 @@ def test_only_the_publisher_can_edit_course_content(api, world):
     body = {"title": "Quiz", "content": "Monday", "course": str(world["course"].id)}
     pk = api(world["lecturer"]).post(url(world), body).data["id"]
     assert api(world["rep"]).patch(url(world, pk), {"title": "No"}).status_code == 403
-    assert api(world["lecturer"]).patch(url(world, pk), {"title": "New"}).status_code == 200
+    assert (
+        api(world["lecturer"]).patch(url(world, pk), {"title": "New"}).status_code
+        == 200
+    )
     assert api(world["lecturer"]).delete(url(world, pk)).status_code == 204
 
 

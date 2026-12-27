@@ -7,8 +7,9 @@ def base(world):
 
 def upload(api, user, world, **extra):
     f = SimpleUploadedFile("notes.pdf", b"%PDF-1.7", "application/pdf")
-    return api(user).post(base(world), {"title": "Notes", "files": [f], **extra},
-                          format="multipart")
+    return api(user).post(
+        base(world), {"title": "Notes", "files": [f], **extra}, format="multipart"
+    )
 
 
 def test_lecturer_uploads_to_own_course_only(api, world):

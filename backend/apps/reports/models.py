@@ -16,15 +16,23 @@ class Report(BaseModel):
         DISMISSED = "dismissed"
         RESOLVED = "resolved"
 
-    reporter = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
-                                 related_name="reports_made")
+    reporter = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="reports_made"
+    )
     target_type = models.CharField(max_length=10, choices=Target.choices)
     target_id = models.UUIDField()
     reason = models.CharField(max_length=100)
     details = models.TextField(blank=True)
-    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
-    reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
-                                 on_delete=models.SET_NULL, related_name="reports_reviewed")
+    status = models.CharField(
+        max_length=10, choices=Status.choices, default=Status.PENDING
+    )
+    reviewer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="reports_reviewed",
+    )
     reviewed_at = models.DateTimeField(null=True, blank=True)
 
 

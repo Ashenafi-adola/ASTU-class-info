@@ -3,8 +3,9 @@ from apps.notifications.models import TelegramLink
 
 
 def announce(api, world):
-    api(world["rep"]).post(f"/api/announcements/{world['room'].id}/",
-                           {"title": "t", "content": "c"})
+    api(world["rep"]).post(
+        f"/api/announcements/{world['room'].id}/", {"title": "t", "content": "c"}
+    )
 
 
 def test_members_are_notified_and_can_mark_read(api, world):

@@ -17,8 +17,9 @@ class Base(ContentMixin):
 class AnnouncementList(Base, generics.ListCreateAPIView):
     def perform_create(self, serializer):
         classroom = self.classroom()
-        access.require_publisher(self.request.user, classroom,
-                                 serializer.validated_data.get("course"))
+        access.require_publisher(
+            self.request.user, classroom, serializer.validated_data.get("course")
+        )
         obj = serializer.save(classroom=classroom, author=self.request.user)
         notify_class(classroom, "announcement", obj, f"New announcement: {obj.title}")
 

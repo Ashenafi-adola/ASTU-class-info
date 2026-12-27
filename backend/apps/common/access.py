@@ -1,4 +1,5 @@
 """The single place for class-scoped authorization. Views and consumers call these."""
+
 from rest_framework.exceptions import NotFound, PermissionDenied
 
 from apps.classes.models import Classroom, Membership
@@ -7,7 +8,8 @@ from apps.courses.models import Course
 
 def membership(user, classroom):
     return Membership.objects.filter(
-        user=user, classroom=classroom, status=Membership.Status.ACTIVE).first()
+        user=user, classroom=classroom, status=Membership.Status.ACTIVE
+    ).first()
 
 
 def is_readable(classroom):
@@ -21,7 +23,9 @@ def is_member(user, classroom):
 
 def is_rep(user, classroom):
     m = membership(user, classroom)
-    return is_readable(classroom) and bool(m and m.role == Membership.Role.REPRESENTATIVE)
+    return is_readable(classroom) and bool(
+        m and m.role == Membership.Role.REPRESENTATIVE
+    )
 
 
 def taught_course(user, classroom):
@@ -31,8 +35,11 @@ def taught_course(user, classroom):
 def get_classroom(user, classroom_id):
     """404 for outsiders, so class existence is not leaked."""
     classroom = Classroom.objects.filter(pk=classroom_id).first()
-    if (not classroom or not is_readable(classroom)
-            or not (membership(user, classroom) or taught_course(user, classroom))):
+    if (
+        not classroom
+        or not is_readable(classroom)
+        or not (membership(user, classroom) or taught_course(user, classroom))
+    ):
         raise NotFound("Class not found.")
     return classroom
 

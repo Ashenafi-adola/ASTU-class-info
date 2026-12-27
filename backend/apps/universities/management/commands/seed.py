@@ -9,7 +9,11 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         uni, _ = University.objects.get_or_create(
             name="Adama Science and Technology University",
-            defaults={"email_domain": "astu.edu.et"})
+            defaults={"email_domain": "astu.edu.et"},
+        )
         Department.objects.get_or_create(
-            university=uni, code="CSE", defaults={"name": "Computer Science and Engineering"})
+            university=uni,
+            code="CSE",
+            defaults={"name": "Computer Science and Engineering"},
+        )
         self.stdout.write("Seeded.")

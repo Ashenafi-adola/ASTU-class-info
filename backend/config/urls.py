@@ -2,8 +2,17 @@ from django.contrib import admin
 from django.http import JsonResponse
 from django.urls import include, path
 
-APPS = ["accounts", "universities", "classes", "courses", "announcements",
-        "resources", "discussions", "notifications", "reports"]
+APPS = [
+    "accounts",
+    "universities",
+    "classes",
+    "courses",
+    "announcements",
+    "resources",
+    "discussions",
+    "notifications",
+    "reports",
+]
 
 urlpatterns = [
     path("admin/", admin.site.urls),

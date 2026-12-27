@@ -1,4 +1,5 @@
 """Email over HTTPS (Brevo), because free Render services block SMTP ports."""
+
 import logging
 
 import requests
@@ -13,10 +14,15 @@ def send_email(to, subject, text):
         return True
     try:
         requests.post(
-            "https://api.brevo.com/v3/smtp/email", timeout=10,
+            "https://api.brevo.com/v3/smtp/email",
+            timeout=10,
             headers={"api-key": settings.BREVO_API_KEY},
-            json={"sender": {"email": settings.EMAIL_FROM}, "to": [{"email": to}],
-                  "subject": subject, "textContent": text},
+            json={
+                "sender": {"email": settings.EMAIL_FROM},
+                "to": [{"email": to}],
+                "subject": subject,
+                "textContent": text,
+            },
         ).raise_for_status()
         return True
     except requests.RequestException:

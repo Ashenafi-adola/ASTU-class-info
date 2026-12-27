@@ -11,7 +11,11 @@ from django.conf import settings  # noqa: E402
 
 from apps.discussions.routing import websocket_urlpatterns  # noqa: E402
 
-application = ProtocolTypeRouter({
-    "http": django_app,
-    "websocket": OriginValidator(URLRouter(websocket_urlpatterns), settings.CORS_ALLOWED_ORIGINS),
-})
+application = ProtocolTypeRouter(
+    {
+        "http": django_app,
+        "websocket": OriginValidator(
+            URLRouter(websocket_urlpatterns), settings.CORS_ALLOWED_ORIGINS
+        ),
+    }
+)

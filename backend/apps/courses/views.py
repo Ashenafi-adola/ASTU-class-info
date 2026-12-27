@@ -25,7 +25,9 @@ class CourseList(ScopedView):
         s = CourseSerializer(data=request.data)
         s.is_valid(raise_exception=True)
         if classroom.courses.filter(code=s.validated_data["code"]).exists():
-            raise ValidationError({"code": "This course code is already used in the class."})
+            raise ValidationError(
+                {"code": "This course code is already used in the class."}
+            )
         s.save(classroom=classroom)
         return Response(s.data, status=201)
 
@@ -37,7 +39,9 @@ class LecturerView(ScopedView):
         classroom = self.classroom()
         access.require_rep(self.request.user, classroom)
         access.require_writable(classroom)
-        course = Course.objects.filter(pk=self.kwargs["course_id"], classroom=classroom).first()
+        course = Course.objects.filter(
+            pk=self.kwargs["course_id"], classroom=classroom
+        ).first()
         if not course:
             raise ValidationError("Course not found.")
         return classroom, course

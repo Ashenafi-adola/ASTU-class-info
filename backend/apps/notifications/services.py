@@ -13,12 +13,26 @@ def notify_class(classroom, kind, obj, text):
     """Announcements and resources only. Discussion messages never notify (FR-25)."""
     members = classroom.memberships.filter(status="active", user__is_active=True)
     ids = list(members.values_list("user_id", flat=True))
-    Notification.objects.bulk_create([
-        Notification(recipient_id=i, classroom=classroom, notification_type=kind,
-                     reference_id=obj.id, message=text[:255]) for i in ids])
-    chats = list(TelegramLink.objects.filter(user_id__in=ids, is_active=True)
-                 .values_list("telegram_chat_id", flat=True))
-    transaction.on_commit(lambda: send_in_background(chats, f"{classroom.name}: {text}"))
+    Notification.objects.bulk_create(
+        [
+            Notification(
+                recipient_id=i,
+                classroom=classroom,
+                notification_type=kind,
+                reference_id=obj.id,
+                message=text[:255],
+            )
+            for i in ids
+        ]
+    )
+    chats = list(
+        TelegramLink.objects.filter(user_id__in=ids, is_active=True).values_list(
+            "telegram_chat_id", flat=True
+        )
+    )
+    transaction.on_commit(
+        lambda: send_in_background(chats, f"{classroom.name}: {text}")
+    )
 
 
 def _hash(code):
@@ -29,19 +43,26 @@ def issue_link_code(user):
     TelegramLinkCode.objects.filter(user=user).delete()
     code = secrets.token_urlsafe(24)
     TelegramLinkCode.objects.create(
-        user=user, code_hash=_hash(code), expires_at=timezone.now() + timedelta(minutes=10))
+        user=user,
+        code_hash=_hash(code),
+        expires_at=timezone.now() + timedelta(minutes=10),
+    )
     return code
 
 
 @transaction.atomic
 def link_chat(code, chat_id):
-    entry = TelegramLinkCode.objects.select_for_update().filter(
-        code_hash=_hash(code), expires_at__gt=timezone.now()).first()
+    entry = (
+        TelegramLinkCode.objects.select_for_update()
+        .filter(code_hash=_hash(code), expires_at__gt=timezone.now())
+        .first()
+    )
     if not entry or not entry.user.is_active:
         return None
     TelegramLink.objects.filter(telegram_chat_id=chat_id).delete()
     TelegramLink.objects.update_or_create(
-        user=entry.user, defaults={"telegram_chat_id": chat_id, "is_active": True})
+        user=entry.user, defaults={"telegram_chat_id": chat_id, "is_active": True}
+    )
     user = entry.user
     entry.delete()
     return user

@@ -4,8 +4,9 @@ from .models import Course
 
 
 class CourseSerializer(serializers.ModelSerializer):
-    lecturer_name = serializers.CharField(source="lecturer.full_name", read_only=True,
-                                          default=None)
+    lecturer_name = serializers.CharField(
+        source="lecturer.full_name", read_only=True, default=None
+    )
 
     class Meta:
         model = Course

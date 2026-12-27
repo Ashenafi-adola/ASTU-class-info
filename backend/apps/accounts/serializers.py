@@ -22,7 +22,9 @@ class RegisterSerializer(serializers.ModelSerializer):
         if value.split("@")[-1] not in settings.ALLOWED_EMAIL_DOMAINS:
             raise serializers.ValidationError("Use your university email address.")
         if User.objects.filter(email__iexact=value).exists():
-            raise serializers.ValidationError("An account with this email already exists.")
+            raise serializers.ValidationError(
+                "An account with this email already exists."
+            )
         return value
 
     def validate_student_id(self, value):
@@ -51,11 +53,20 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 
 class MeSerializer(serializers.ModelSerializer):
-    student_id = serializers.CharField(source="profile.student_id", read_only=True, default=None)
+    student_id = serializers.CharField(
+        source="profile.student_id", read_only=True, default=None
+    )
 
     class Meta:
         model = User
         fields = [
-            "id", "email", "is_email_verified", "first_name", "last_name", "role", "is_staff", "student_id"
+            "id",
+            "email",
+            "is_email_verified",
+            "first_name",
+            "last_name",
+            "role",
+            "is_staff",
+            "student_id",
         ]
         read_only_fields = ["email", "role", "is_staff"]

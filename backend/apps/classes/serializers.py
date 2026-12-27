@@ -11,8 +11,16 @@ class ClassroomSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Classroom
-        fields = ["id", "department", "name", "section", "academic_year", "semester",
-                  "status", "my_role"]
+        fields = [
+            "id",
+            "department",
+            "name",
+            "section",
+            "academic_year",
+            "semester",
+            "status",
+            "my_role",
+        ]
         read_only_fields = ["status"]
         validators = []  # duplicate check lives in services.create_class
 
@@ -28,3 +36,7 @@ class MembershipSerializer(serializers.ModelSerializer):
     class Meta:
         model = Membership
         fields = ["id", "user", "full_name", "role", "status", "created_at"]
+
+
+class AppointSerializer(serializers.Serializer):
+    member_id = serializers.UUIDField()

@@ -1,4 +1,8 @@
-from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
+from django.contrib.auth.models import (
+    AbstractBaseUser,
+    BaseUserManager,
+    PermissionsMixin,
+)
 from django.db import models
 
 from apps.common.models import BaseModel
@@ -13,7 +17,9 @@ class UserManager(BaseUserManager):
         if full_name is not None:
             name_parts = full_name.split(maxsplit=1)
             extra.setdefault("first_name", name_parts[0] if name_parts else "")
-            extra.setdefault("last_name", name_parts[1] if len(name_parts) > 1 else None)
+            extra.setdefault(
+                "last_name", name_parts[1] if len(name_parts) > 1 else None
+            )
         user = self.model(email=email, **extra)
         user.set_password(password)
         user.save(using=self._db)

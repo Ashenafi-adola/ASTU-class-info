@@ -1,4 +1,5 @@
 """Upload validation and private Cloudinary storage (SRS Appendix B, FR-39)."""
+
 import mimetypes
 import time
 import uuid
@@ -12,10 +13,18 @@ from rest_framework.exceptions import ValidationError
 OLE = b"\xd0\xcf\x11\xe0"
 ZIP = b"PK\x03\x04"
 ALLOWED = {  # extension: accepted leading bytes (None = must be UTF-8 text)
-    ".pdf": (b"%PDF",), ".doc": (OLE,), ".xls": (OLE,), ".ppt": (OLE,),
-    ".docx": (ZIP,), ".xlsx": (ZIP,), ".pptx": (ZIP,),
-    ".jpg": (b"\xff\xd8\xff",), ".jpeg": (b"\xff\xd8\xff",), ".png": (b"\x89PNG",),
-    ".webp": (b"RIFF",), ".txt": None,
+    ".pdf": (b"%PDF",),
+    ".doc": (OLE,),
+    ".xls": (OLE,),
+    ".ppt": (OLE,),
+    ".docx": (ZIP,),
+    ".xlsx": (ZIP,),
+    ".pptx": (ZIP,),
+    ".jpg": (b"\xff\xd8\xff",),
+    ".jpeg": (b"\xff\xd8\xff",),
+    ".png": (b"\x89PNG",),
+    ".webp": (b"RIFF",),
+    ".txt": None,
 }
 
 
@@ -42,10 +51,17 @@ def store(f, folder):
     if not settings.CLOUDINARY_URL:
         raise ValidationError("File storage is not configured (set CLOUDINARY_URL).")
     result = cloudinary.uploader.upload(
-        f, resource_type="raw", type="authenticated",
-        public_id=f"{folder}/{uuid.uuid4().hex}{Path(f.name).suffix.lower()}")
-    return {"cloudinary_public_id": result["public_id"], "original_name": f.name[:255],
-            "mime_type": f.content_type, "size_bytes": f.size}
+        f,
+        resource_type="raw",
+        type="authenticated",
+        public_id=f"{folder}/{uuid.uuid4().hex}{Path(f.name).suffix.lower()}",
+    )
+    return {
+        "cloudinary_public_id": result["public_id"],
+        "original_name": f.name[:255],
+        "mime_type": f.content_type,
+        "size_bytes": f.size,
+    }
 
 
 def signed_url(public_id, seconds=300):
@@ -53,5 +69,9 @@ def signed_url(public_id, seconds=300):
     if not settings.CLOUDINARY_URL:
         raise ValidationError("File storage is not configured (set CLOUDINARY_URL).")
     return cloudinary.utils.private_download_url(
-        public_id, "", resource_type="raw", type="authenticated",
-        expires_at=int(time.time()) + seconds)
+        public_id,
+        "",
+        resource_type="raw",
+        type="authenticated",
+        expires_at=int(time.time()) + seconds,
+    )

@@ -36,7 +36,7 @@ export default function Members() {
                   <button className={quiet} onClick={() => act(m, "promote")}>Make rep</button>
                   <button className={quiet} onClick={() => act(m, "suspend")}>Suspend</button>
                   <button className={quiet} onClick={() => act(m, "remove")}>Remove</button>
-                </> : <button className={quiet} onClick={() => act(m, "reactivate")}>Restore</button>}
+                </> : m.status !== "left" && <button className={quiet} onClick={() => act(m, "reactivate")}>Restore</button>}
               </div>
             )}
           </li>

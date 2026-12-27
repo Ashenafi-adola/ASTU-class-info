@@ -13,14 +13,18 @@ class University(BaseModel):
 
 
 class Department(BaseModel):
-    university = models.ForeignKey(University, on_delete=models.PROTECT,
-                                   related_name="departments")
+    university = models.ForeignKey(
+        University, on_delete=models.PROTECT, related_name="departments"
+    )
     name = models.CharField(max_length=200)
     code = models.CharField(max_length=20)
 
     class Meta:
-        constraints = [models.UniqueConstraint(fields=["university", "code"],
-                                               name="uniq_dept_code")]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["university", "code"], name="uniq_dept_code"
+            )
+        ]
 
     def __str__(self):
         return self.name

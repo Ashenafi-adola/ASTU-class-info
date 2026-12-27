@@ -6,7 +6,9 @@ def test_only_rep_creates_courses(api, world):
     body = {"name": "OS", "code": "CSE2"}
     assert api(world["student"]).post(base(world), body).status_code == 403
     assert api(world["rep"]).post(base(world), body).status_code == 201
-    assert api(world["rep"]).post(base(world), body).status_code == 400  # duplicate code
+    assert (
+        api(world["rep"]).post(base(world), body).status_code == 400
+    )  # duplicate code
 
 
 def test_lecturer_sees_only_own_course(api, world):

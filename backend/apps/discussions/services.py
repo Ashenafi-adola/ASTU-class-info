@@ -16,19 +16,32 @@ def group_name(classroom_id):
 def serialize(m):
     deleted = m.is_deleted
     return {
-        "id": str(m.id), "sender": str(m.sender_id), "sender_name": m.sender.full_name,
-        "content": "" if deleted else m.content, "is_deleted": deleted,
-        "created_at": m.created_at.isoformat(), "updated_at": m.updated_at.isoformat(),
-        "attachments": [] if deleted else [
-            {"id": str(a.id), "name": a.original_name} for a in m.attachments.all()],
+        "id": str(m.id),
+        "sender": str(m.sender_id),
+        "sender_name": m.sender.full_name,
+        "content": "" if deleted else m.content,
+        "is_deleted": deleted,
+        "created_at": m.created_at.isoformat(),
+        "updated_at": m.updated_at.isoformat(),
+        "attachments": (
+            []
+            if deleted
+            else [
+                {"id": str(a.id), "name": a.original_name} for a in m.attachments.all()
+            ]
+        ),
     }
 
 
 def broadcast(message, kind):
     """Runs after commit, so only persisted messages are delivered. Redis errors are logged."""
     event = {"type": "chat.event", "kind": kind, "message": serialize(message)}
-    transaction.on_commit(lambda: async_to_sync(get_channel_layer().group_send)(
-        group_name(message.classroom_id), event), robust=True)
+    transaction.on_commit(
+        lambda: async_to_sync(get_channel_layer().group_send)(
+            group_name(message.classroom_id), event
+        ),
+        robust=True,
+    )
 
 
 @transaction.atomic
@@ -42,9 +55,13 @@ def create_message(user, classroom, content, uploads=()):
         raise ValidationError("Limit: 4000 characters and 5 attachments.")
     for f in uploads:
         files.validate_upload(f)
-    message = DiscussionMessage.objects.create(classroom=classroom, sender=user, content=content)
+    message = DiscussionMessage.objects.create(
+        classroom=classroom, sender=user, content=content
+    )
     for f in uploads:
-        MessageAttachment.objects.create(message=message, **files.store(f, "discussions"))
+        MessageAttachment.objects.create(
+            message=message, **files.store(f, "discussions")
+        )
     broadcast(message, "created")
     return message
 
@@ -52,7 +69,8 @@ def create_message(user, classroom, content, uploads=()):
 def get_message(user, classroom, pk):
     access.require_member(user, classroom)
     message = DiscussionMessage.objects.filter(
-        pk=pk, classroom=classroom, is_deleted=False).first()
+        pk=pk, classroom=classroom, is_deleted=False
+    ).first()
     if not message:
         raise NotFound()
     return message

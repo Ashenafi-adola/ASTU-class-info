@@ -9,20 +9,27 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ('announcements', '0001_initial'),
-        ('classes', '0001_initial'),
-        ('courses', '0001_initial'),
+        ("announcements", "0001_initial"),
+        ("classes", "0001_initial"),
+        ("courses", "0001_initial"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='announcement',
-            name='classroom',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='classes.classroom'),
+            model_name="announcement",
+            name="classroom",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE, to="classes.classroom"
+            ),
         ),
         migrations.AddField(
-            model_name='announcement',
-            name='course',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, to='courses.course'),
+            model_name="announcement",
+            name="course",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.CASCADE,
+                to="courses.course",
+            ),
         ),
     ]

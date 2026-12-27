@@ -1,4 +1,5 @@
 """Shared list/create/edit/delete behaviour for announcements and resources."""
+
 from django.db.models import Q
 from rest_framework import generics, serializers
 
@@ -12,10 +13,14 @@ class ContentMixin:
         return access.get_classroom(self.request.user, self.kwargs["classroom_id"])
 
     def get_queryset(self):
-        qs = access.visible_content(self.request.user, self.classroom(), self.model.objects.all())
+        qs = access.visible_content(
+            self.request.user, self.classroom(), self.model.objects.all()
+        )
         params = self.request.query_params
         if params.get("course"):
-            qs = qs.filter(course_id=serializers.UUIDField().run_validation(params["course"]))
+            qs = qs.filter(
+                course_id=serializers.UUIDField().run_validation(params["course"])
+            )
         if params.get("q"):
             query = Q()
             for field in self.search_fields:

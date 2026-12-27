@@ -4,10 +4,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common import access
+from apps.common.permissions import IsSystemAdmin
 
 from . import services
 from .models import Classroom, InvitationCode, Membership
-from .serializers import ClassroomSerializer, MembershipSerializer
+from .serializers import AppointSerializer, ClassroomSerializer, MembershipSerializer
 
 
 class ClassList(generics.ListCreateAPIView):
@@ -16,11 +17,15 @@ class ClassList(generics.ListCreateAPIView):
     def get_queryset(self):
         u = self.request.user
         return Classroom.objects.filter(
-            Q(memberships__user=u, memberships__status="active") | Q(courses__lecturer=u),
-            status__in=["active", "archived"]).distinct()
+            Q(memberships__user=u, memberships__status="active")
+            | Q(courses__lecturer=u),
+            status__in=["active", "archived"],
+        ).distinct()
 
     def perform_create(self, serializer):
-        serializer.instance = services.create_class(self.request.user, serializer.validated_data)
+        serializer.instance = services.create_class(
+            self.request.user, serializer.validated_data
+        )
 
 
 class JoinView(APIView):
@@ -28,7 +33,9 @@ class JoinView(APIView):
 
     def post(self, request):
         classroom = services.join(request.user, str(request.data.get("code", "")))
-        return Response(ClassroomSerializer(classroom, context={"request": request}).data)
+        return Response(
+            ClassroomSerializer(classroom, context={"request": request}).data
+        )
 
 
 class ScopedView(APIView):
@@ -71,3 +78,39 @@ class LeaveView(ScopedView):
     def post(self, request, classroom_id):
         services.leave(request.user, self.classroom())
         return Response(status=204)
+
+
+class WithoutRepresentative(APIView):
+    permission_classes = [IsSystemAdmin]
+
+    def get(self, request):
+        return Response(
+            [
+                {
+                    "id": str(c.pk),
+                    "name": str(c),
+                    "status": c.status,
+                    "candidates": MembershipSerializer(
+                        c.memberships.filter(
+                            status="active",
+                            user__is_active=True,
+                            user__is_email_verified=True,
+                        ).select_related("user"),
+                        many=True,
+                    ).data,
+                }
+                for c in services.classes_without_representative()
+            ]
+        )
+
+
+class AppointRepresentative(APIView):
+    permission_classes = [IsSystemAdmin]
+
+    def post(self, request, classroom_id):
+        s = AppointSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        member = services.appoint_representative(
+            request.user, classroom_id, s.validated_data["member_id"]
+        )
+        return Response(MembershipSerializer(member).data)

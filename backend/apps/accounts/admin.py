@@ -23,24 +23,50 @@ class UserAdmin(DjangoUserAdmin):
     form = AdminUserChangeForm
     add_form = AdminUserCreateForm
     ordering = ["email"]
-    list_display = ["email", "full_name", "role", "is_email_verified", "is_active", "is_staff"]
+    list_display = [
+        "email",
+        "full_name",
+        "role",
+        "is_email_verified",
+        "is_active",
+        "is_staff",
+    ]
     list_filter = ["role", "is_email_verified", "is_active", "is_staff"]
     search_fields = ["email", "first_name", "last_name"]
     readonly_fields = ["last_login"]
     fieldsets = [
         (None, {"fields": ["email", "password"]}),
         ("Personal info", {"fields": ["first_name", "last_name", "telegram"]}),
-        ("Permissions", {"fields": [
-            "role", "is_email_verified", "is_active", "is_staff", "is_superuser",
-            "groups", "user_permissions",
-        ]}),
+        (
+            "Permissions",
+            {
+                "fields": [
+                    "role",
+                    "is_email_verified",
+                    "is_active",
+                    "is_staff",
+                    "is_superuser",
+                    "groups",
+                    "user_permissions",
+                ]
+            },
+        ),
         ("Important dates", {"fields": ["last_login"]}),
     ]
     add_fieldsets = [
-        (None, {
-            "classes": ["wide"],
-            "fields": ["email", "first_name", "last_name", "password1", "password2"],
-        }),
+        (
+            None,
+            {
+                "classes": ["wide"],
+                "fields": [
+                    "email",
+                    "first_name",
+                    "last_name",
+                    "password1",
+                    "password2",
+                ],
+            },
+        ),
     ]
 
 

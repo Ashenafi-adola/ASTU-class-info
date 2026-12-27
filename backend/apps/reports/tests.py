@@ -2,8 +2,10 @@ from apps.reports.models import ActivityLog
 
 
 def report(api, user, target_type, target_id):
-    return api(user).post("/api/reports/", {
-        "target_type": target_type, "target_id": str(target_id), "reason": "spam"})
+    return api(user).post(
+        "/api/reports/",
+        {"target_type": target_type, "target_id": str(target_id), "reason": "spam"},
+    )
 
 
 def test_report_does_not_suspend_class(api, world):

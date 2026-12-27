@@ -13,9 +13,16 @@ def test_creator_is_representative(world):
 
 def test_duplicate_class_rejected(api, world, make_user):
     room = world["room"]
-    r = api(make_user("other")).post("/api/classes/", {
-        "department": str(room.department_id), "name": room.name, "section": room.section,
-        "academic_year": room.academic_year, "semester": room.semester})
+    r = api(make_user("other")).post(
+        "/api/classes/",
+        {
+            "department": str(room.department_id),
+            "name": room.name,
+            "section": room.section,
+            "academic_year": room.academic_year,
+            "semester": room.semester,
+        },
+    )
     assert r.status_code == 400
 
 
@@ -61,4 +68,6 @@ def test_left_student_cannot_be_suspended_or_removed(api, world):
 def test_suspended_student_can_be_reactivated(api, world):
     rep = api(world["rep"])
     assert rep.post(member_url(world, world["student"], "suspend")).status_code == 200
-    assert rep.post(member_url(world, world["student"], "reactivate")).status_code == 200
+    assert (
+        rep.post(member_url(world, world["student"], "reactivate")).status_code == 200
+    )

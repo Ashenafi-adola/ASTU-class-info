@@ -54,7 +54,9 @@ class ModelTests(Base):
         self.assertTrue(user.is_staff and user.is_superuser and user.is_email_verified)
 
     def test_create_user_accepts_legacy_full_name(self):
-        user = User.objects.create_user("name@astu.edu.et", PASSWORD, full_name="Test Student")
+        user = User.objects.create_user(
+            "name@astu.edu.et", PASSWORD, full_name="Test Student"
+        )
         self.assertEqual((user.first_name, user.last_name), ("Test", "Student"))
 
     def test_names_and_clean(self):
@@ -68,8 +70,13 @@ class ModelTests(Base):
 
 class RegisterTests(Base):
     def data(self, **changes):
-        return {"email": "New@astu.edu.et", "first_name": "N",
-                "password": PASSWORD, "student_id": "ugr/1", **changes}
+        return {
+            "email": "New@astu.edu.et",
+            "first_name": "N",
+            "password": PASSWORD,
+            "student_id": "ugr/1",
+            **changes,
+        }
 
     def test_success(self):
         response = self.post("/register/", self.data(role="admin", is_staff=True))
@@ -108,7 +115,9 @@ class VerificationTests(Base):
     def test_resend_then_verify(self):
         user = self.make_user()
         self.post("/resend-verification/", {"email": " S@astu.edu.et "})
-        self.assertEqual(self.post("/verify-email/", self.link_params()).status_code, 200)
+        self.assertEqual(
+            self.post("/verify-email/", self.link_params()).status_code, 200
+        )
         user.refresh_from_db()
         self.assertTrue(user.is_email_verified)
 
@@ -128,7 +137,9 @@ class VerificationTests(Base):
         with self.assertRaises(signing.SignatureExpired):
             tokens.read_verification_token(old)
         for bad in ["junk", old]:
-            self.assertEqual(self.post("/verify-email/", {"token": bad}).status_code, 400)
+            self.assertEqual(
+                self.post("/verify-email/", {"token": bad}).status_code, 400
+            )
         user.delete()
         self.assertEqual(self.post("/verify-email/", {"token": token}).status_code, 400)
 
@@ -137,9 +148,13 @@ class VerificationTests(Base):
             with self.subTest(body=body):
                 cache.clear()
                 self.assertEqual(self.post("/verify-email/", body).status_code, 400)
-                self.assertEqual(self.post("/resend-verification/", body).status_code, 200)
+                self.assertEqual(
+                    self.post("/resend-verification/", body).status_code, 200
+                )
                 self.assertEqual(self.post("/password-reset/", body).status_code, 200)
-                self.assertEqual(self.post("/password-reset/confirm/", body).status_code, 400)
+                self.assertEqual(
+                    self.post("/password-reset/confirm/", body).status_code, 400
+                )
 
 
 class PasswordResetTests(Base):
@@ -160,8 +175,10 @@ class PasswordResetTests(Base):
         _, params = self.request_reset()
         r = self.post("/password-reset/confirm/", {**params, "password": "1"})
         self.assertIn("password", r.data)
-        r = self.post("/password-reset/confirm/",
-                      {**params, "token": "bad", "password": NEW_PASSWORD})
+        r = self.post(
+            "/password-reset/confirm/",
+            {**params, "token": "bad", "password": NEW_PASSWORD},
+        )
         self.assertEqual(r.status_code, 400)
 
     def test_inactive_user(self):
@@ -203,24 +220,40 @@ class MeTests(Base):
         user = self.make_user()
         self.client.force_authenticate(user)
         self.assertIsNone(self.client.get("/me/").data["student_id"])  # no profile
-        r = self.client.patch("/me/", {"role": "admin",
-                                       "email": "x@astu.edu.et", "is_staff": True}, format="json")
+        r = self.client.patch(
+            "/me/",
+            {"role": "admin", "email": "x@astu.edu.et", "is_staff": True},
+            format="json",
+        )
         self.assertEqual(r.status_code, 200)
         user.refresh_from_db()
-        self.assertEqual((user.role, user.email, user.is_staff),
-                         ("student", "s@astu.edu.et", False))
+        self.assertEqual(
+            (user.role, user.email, user.is_staff), ("student", "s@astu.edu.et", False)
+        )
 
 
 @override_settings(ROOT_URLCONF="config.urls")
 class AdminTests(Base):
     def test_pages_and_add_user(self):
-        admin = User.objects.create_superuser("ad@astu.edu.et", PASSWORD, first_name="Ad")
+        admin = User.objects.create_superuser(
+            "ad@astu.edu.et", PASSWORD, first_name="Ad"
+        )
         self.client.force_login(admin)
         for url in ["user/", "user/add/", f"user/{admin.pk}/change/", "userprofile/"]:
-            self.assertEqual(self.client.get(f"/admin/accounts/{url}").status_code, 200, url)
-        response = self.client.post("/admin/accounts/user/add/", {
-            "email": "N@astu.edu.et", "first_name": "N",
-            "password1": PASSWORD, "password2": PASSWORD,
-        }, format="multipart")
+            self.assertEqual(
+                self.client.get(f"/admin/accounts/{url}").status_code, 200, url
+            )
+        response = self.client.post(
+            "/admin/accounts/user/add/",
+            {
+                "email": "N@astu.edu.et",
+                "first_name": "N",
+                "password1": PASSWORD,
+                "password2": PASSWORD,
+            },
+            format="multipart",
+        )
         self.assertEqual(response.status_code, 302)
-        self.assertTrue(User.objects.get(email="n@astu.edu.et").check_password(PASSWORD))
+        self.assertTrue(
+            User.objects.get(email="n@astu.edu.et").check_password(PASSWORD)
+        )
