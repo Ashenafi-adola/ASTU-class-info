@@ -2,10 +2,12 @@ import Shell from "@/components/layout/app-shell";
 import { AuthProvider } from "@/context/auth-context";
 import { ThemeProvider } from "@/context/theme-context";
 import { headers } from "next/headers";
+import { Inter } from "next/font/google";
 import { getCurrentUser } from "@/libs/auth/session";
 import "@/styles/globals.css";
 
 export const metadata = { title: "ASTU Class Info" };
+const inter = Inter({ subsets: ["latin"], weight: ["400", "600", "700"] });
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
@@ -20,10 +22,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             __html: `try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}`,
           }}
         />
-        <link rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" />
       </head>
-      <body>
+      <body className={inter.className}>
         <AuthProvider value={{ user: user }}>
           <ThemeProvider>
             <Shell>{children}</Shell>

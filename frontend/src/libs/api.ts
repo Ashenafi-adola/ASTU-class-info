@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { ApiError, buildQueryString, extractApiError, parseJson, toFieldErrors, type QueryValue } from "./api-core";
 import { upload } from "./direct";
 import { invalidateQuery } from "./query-cache";
@@ -42,7 +43,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     if (!res.ok) {
         if (res.status === 401 && !redirectingToSignin) {
             redirectingToSignin = true;
-            window.location.assign("/");
+            redirect("/");
         }
         throw new ApiError(extractApiError(data), res.status, toFieldErrors(data));
     }
