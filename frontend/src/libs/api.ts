@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import { ApiError, buildQueryString, extractApiError, parseJson, toFieldErrors, type QueryValue } from "./api-core";
 import { upload } from "./direct";
 import { invalidateQuery } from "./query-cache";
@@ -15,8 +14,10 @@ export { ApiError } from "./api-core";
  */
 const PROXY_BASE = "/api/proxy";
 
+export type Filters = { q?: string; course?: string; category?: string };
+
 interface RequestOptions {
-    method?: "GET" | "POST" | "DELETE";
+    method?: "GET" | "POST" | "PATCH" | "DELETE";
     /** FormData is sent as-is; any other object is sent as JSON. */
     body?: FormData | object;
     query?: Record<string, QueryValue>;
@@ -43,7 +44,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     if (!res.ok) {
         if (res.status === 401 && !redirectingToSignin) {
             redirectingToSignin = true;
-            redirect("/");
+            window.location.assign("/");
         }
         throw new ApiError(extractApiError(data), res.status, toFieldErrors(data));
     }
@@ -65,6 +66,10 @@ export const requestPasswordReset = (body: object) => request<Detail>("/accounts
 export const confirmPasswordReset = (body: object) =>
     request<Detail>("/accounts/password-reset/confirm", { body });
 
+export const updateProfile = (body: object) =>
+    request<unknown>("/accounts/me", { method: "PATCH", body });
+export const uploadPicture = (body: FormData) => upload<null>("/accounts/me/picture/", body);
+
 /* Classes and universities */
 export const listClasses = () => request<Page<Classroom>>("/classes");
 export const createClass = (body: object) => mutate<Classroom>("classes", "/classes", { body });
@@ -85,10 +90,14 @@ export const inviteLecturer = (room: string, course: string) =>
     request<{ code: string }>(`/courses/${room}/${course}/lecturer`, { body: {} });
 export const removeLecturer = (room: string, course: string) =>
     mutate(`courses:${room}`, `/courses/${room}/${course}/lecturer`, { method: "DELETE" });
-export const listAnnouncements = (room: string) => request<Page<Announcement>>(`/announcements/${room}`);
+export const listAnnouncements = (room: string, query?: Filters) =>
+    request<Page<Announcement>>(`/announcements/${room}`, { query });
 export const createAnnouncement = (room: string, body: object) =>
     mutate(`announcements:${room}`, `/announcements/${room}`, { body });
-export const listResources = (room: string) => request<Page<Resource>>(`/resources/${room}`);
+export const listResources = (room: string, query?: Filters) =>
+    request<Page<Resource>>(`/resources/${room}`, { query });
+export const searchCourses = (room: string, q: string) =>
+    request<Course[]>(`/courses/${room}`, { query: { q } });
 export async function uploadResource(room: string, body: FormData) {
     await upload(`/resources/${room}/`, body);
     invalidateQuery(`resources:${room}`);
