@@ -1,7 +1,10 @@
+from django.db.models import Q
 from rest_framework import generics
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts.models import User
+from apps.classes.models import Classroom
 from apps.classes.views import ScopedView
 from apps.common import access
 from apps.common.permissions import IsSystemAdmin
@@ -25,6 +28,16 @@ class AdminQueue(generics.ListAPIView):
     serializer_class = ReportSerializer
 
     def get_queryset(self):
+        if self.request.query_params.get("restorable"):
+            rooms = Classroom.objects.filter(
+                status__in=["suspended", "deactivated"]
+            ).values("pk")
+            people = User.objects.filter(is_active=False).values("pk")
+            return Report.objects.filter(
+                Q(target_type="class", target_id__in=rooms)
+                | Q(target_type="account", target_id__in=people),
+                status="resolved",
+            ).order_by("-reviewed_at")
         return Report.objects.filter(status="escalated") | Report.objects.filter(
             status="pending"
         ).exclude(target_type="message")

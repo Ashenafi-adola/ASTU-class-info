@@ -10,4 +10,5 @@ class CourseSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Course
-        fields = ["id", "name", "code", "description", "lecturer_name"]
+        fields = ["id", "name", "code", "description", "lecturer", "lecturer_name"]
+        read_only_fields = ["lecturer"]

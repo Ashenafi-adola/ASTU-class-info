@@ -41,3 +41,16 @@ def test_lecturer_cannot_report_messages(api, world):
     url = f"/api/discussions/{world['room'].id}/messages/"
     pk = api(world["student"]).post(url, {"content": "x"}).data["id"]
     assert report(api, world["lecturer"], "message", pk).status_code == 404
+
+
+def test_admin_can_find_and_restore_a_suspended_class(api, world, make_user):
+    pk = report(api, world["student"], "class", world["room"].id).data["id"]
+    admin = api(make_user("admin", is_staff=True))
+    admin.post(f"/api/reports/{pk}/review/", {"action": "suspend"})
+    found = admin.get("/api/reports/queue/?restorable=1").data["results"]
+    assert found[0]["id"] == pk and "suspended" in found[0]["target_label"]
+    assert (
+        admin.post(f"/api/reports/{pk}/review/", {"action": "restore"}).status_code
+        == 200
+    )
+    assert admin.get("/api/reports/queue/?restorable=1").data["count"] == 0
