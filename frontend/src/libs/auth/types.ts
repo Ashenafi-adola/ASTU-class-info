@@ -21,7 +21,8 @@ export type AuthUser = {
     last_name: string | null;
     role: string;
     is_staff: boolean;
-    student_id?: string | null;
+    student_id: string | null;
+    picture_url: string | null;
 }
 
 export type LoginInput = {

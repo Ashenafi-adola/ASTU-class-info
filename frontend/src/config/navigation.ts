@@ -1,4 +1,4 @@
-import { Bell, BookOpen, CirclePlus, Flag, Shield, LayoutGrid, MessageCircle, Send, UserCog, Users } from "lucide-react";
+import { Bell, BookOpen, CirclePlus, CircleUserRound, Search, Flag, Shield, LayoutGrid, MessageCircle, Send, UserCog, Users } from "lucide-react";
 import type { Classroom, Role } from "@/libs/types";
 
 export const ROLE_LABEL: Record<Role, string> =
@@ -10,7 +10,10 @@ export function menu(room?: Classroom, staff = false) {
   const last = { href: "/notifications", label: "Notifications", Icon: Bell };
   const join = { href: "/classes", label: "Join or create", Icon: CirclePlus };
   const extra = staff ? [{ href: "/system", label: "Administration", Icon: Shield }, join] : [join];
+  const profile = { href: "/profile", label: "Profile", Icon: CircleUserRound };
+  extra.push(profile);
   if (!room) return [home, ...extra, last];
+  extra.unshift({ href: "/search", label: "Search", Icon: Search });
   const view = `/classes/${room.id}`;
   const mine = { href: view, label: "My class", Icon: Users };
   const chat = { href: `${view}/discussion`, label: "Discussions", Icon: MessageCircle };
