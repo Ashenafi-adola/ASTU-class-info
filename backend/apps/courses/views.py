@@ -1,3 +1,4 @@
+from django.db.models import Q
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
@@ -16,6 +17,8 @@ class CourseList(ScopedView):
         courses = classroom.courses.select_related("lecturer")
         if not access.is_member(request.user, classroom):
             courses = courses.filter(lecturer=request.user)
+        if q := request.query_params.get("q"):
+            courses = courses.filter(Q(name__icontains=q) | Q(code__icontains=q))
         return Response(CourseSerializer(courses, many=True).data)
 
     def post(self, request, classroom_id):

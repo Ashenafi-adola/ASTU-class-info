@@ -3,8 +3,9 @@ from urllib.parse import parse_qs, urlparse
 
 from django.core import signing
 from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
-from rest_framework.test import APIClient
+from rest_framework.test import APIClient, APITestCase
 
 from apps.accounts import tokens
 from apps.accounts.models import User, UserProfile
@@ -257,3 +258,17 @@ class AdminTests(Base):
         self.assertTrue(
             User.objects.get(email="n@astu.edu.et").check_password(PASSWORD)
         )
+
+
+class PictureTests(APITestCase):
+    def test_picture_rejects_other_file_types(self):
+        user = User.objects.create_user(
+            "p@astu.edu.et", "Str0ng!pass99", first_name="P", is_email_verified=True
+        )
+        self.client.force_authenticate(user)
+        upload = SimpleUploadedFile(
+            "notes.pdf", b"%PDF-1.4", content_type="application/pdf"
+        )
+        response = self.client.post("/api/accounts/me/picture/", {"picture": upload})
+        self.assertEqual(response.status_code, 400)
+        self.assertIsNone(self.client.get("/api/accounts/me/").data["picture_url"])
