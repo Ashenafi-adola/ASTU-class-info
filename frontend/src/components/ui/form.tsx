@@ -38,7 +38,7 @@ export default function Form({ fields, submit, onSubmit }: {
               {f.options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
             </select>
           ) : f.type === "textarea" ? (
-            <textarea name={f.name} rows={4} required />
+            <textarea name={f.name} rows={4} required={!f.optional} />
           ) : f.type === "password" ? (
             <span className="relative">
               <input name={f.name} type={show ? "text" : "password"} placeholder={f.placeholder} required />

@@ -1,6 +1,8 @@
 "use client";
 import { list, meta, note, quiet, row } from "@/components/ui/styles";
 import { useState } from "react";
+import ReportButton from "@/components/reports/report-button";
+import { useAuth } from "@/context/auth-context";
 import { useMembers } from "@/hooks/use-class-content";
 import { useRoom } from "@/hooks/use-classes";
 import { memberAction } from "@/libs/api";
@@ -8,6 +10,7 @@ import type { Member } from "@/libs/types";
 
 export default function Members() {
   const room = useRoom();
+  const { user } = useAuth();
   const { members, error: loadError } = useMembers(room?.id);
   const [search, setSearch] = useState("");
   const [actionError, setError] = useState("");
@@ -29,7 +32,8 @@ export default function Members() {
       <ul className={list}>
         {members.filter((m) => m.full_name.toLowerCase().includes(search.toLowerCase())).map((m) => (
           <li key={m.id} className={row}>
-            <div><strong>{m.full_name}</strong><div className={meta}>{m.role}, {m.status}</div></div>
+            <div><strong>{m.full_name}</strong><div className={meta}>{m.role}, {m.status}</div>
+              {m.user !== user?.id && <ReportButton type="account" id={m.user} label="Report account" />}</div>
             {m.role === "student" && (
               <div className={row}>
                 {m.status === "active" ? <>

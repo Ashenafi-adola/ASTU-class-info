@@ -2,7 +2,7 @@ import { ApiError, buildQueryString, extractApiError, parseJson, toFieldErrors, 
 import { upload } from "./direct";
 import { invalidateQuery } from "./query-cache";
 import type {
-    Announcement, Classroom, Course, Department, Member, Message, Notice, Page, Resource,
+    Announcement, Classroom, Report, Unrepresented, Course, Department, Member, Message, Notice, Page, Resource,
     UserRegistrationData,
 } from "./types";
 
@@ -107,6 +107,18 @@ export const deleteMessage = (room: string, id: string) =>
     request<null>(`/discussions/${room}/messages/${id}`, { method: "DELETE" });
 export const getAttachmentUrl = (room: string, file: string) =>
     request<{ url: string }>(`/discussions/${room}/attachments/${file}/url`);
+
+/* Reports */
+export const createReport = (body: object) => request<Report>("/reports", { body });
+export const listClassReports = (room: string) => request<Report[]>(`/reports/class/${room}`);
+export const listReportQueue = (restorable?: boolean) =>
+    request<Page<Report>>("/reports/queue", { query: { restorable: restorable ? 1 : undefined } });
+export const getReport = (id: string) => request<Report>(`/reports/${id}`);
+export const reviewReport = (id: string, action: string) =>
+    mutate("reports", `/reports/${id}/review`, { body: { action } });
+export const listUnrepresented = () => request<Unrepresented[]>("/classes/without-representative");
+export const appointRepresentative = (room: string, member_id: string) =>
+    mutate("reports", `/classes/${room}/representative`, { body: { member_id } });
 
 /* Notifications */
 export const listNotifications = () => request<Page<Notice>>("/notifications");

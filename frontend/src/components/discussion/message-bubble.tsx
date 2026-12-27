@@ -1,4 +1,5 @@
 import { chip } from "@/components/ui/styles";
+import ReportButton from "@/components/reports/report-button";
 import type { Message } from "@/libs/types";
 import { FileText, Trash2 } from "lucide-react";
 
@@ -16,6 +17,10 @@ export default function MessageBubble({ m, me, download, remove }: Props) {
                   <button key={a.id} className={chip} onClick={() => download(a.id)}><FileText size={14} />{a.name}</button>
                 ))}</div>
                 <small className="block text-[.72rem] opacity-70">{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</small>
+                {m.sender !== me && !m.is_deleted && <>
+                  <ReportButton type="message" id={m.id} label="Report message" />
+                  <ReportButton type="account" id={m.sender} label="Report sender" />
+                </>}
                 {m.sender === me && !m.is_deleted && (
                   <button className={chip} aria-label="Delete message" onClick={() => remove(m)}><Trash2 size={13} /></button>
                 )}

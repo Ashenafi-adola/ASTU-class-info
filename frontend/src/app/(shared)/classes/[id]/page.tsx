@@ -3,6 +3,7 @@ import { chip, empty as blank, list, meta, note, panel, quiet, row, tag } from "
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
+import ReportButton from "@/components/reports/report-button";
 import { useAnnouncements, useCourses, useResources } from "@/hooks/use-class-content";
 import { useClasses } from "@/hooks/use-classes";
 import { createClassCode, leaveClass } from "@/libs/api";
@@ -54,6 +55,7 @@ export default function ClassPage() {
           </button>
         </div>
       )}
+      {room && <ReportButton type="class" id={id} label="Report class" />}
       <nav className="mb-4 flex gap-1 overflow-x-auto border-b border-line">
         {["Announcements", "Resources", "Courses"].map((name) => (
           <button key={name} className="rounded-none border-0 border-b-3 border-transparent bg-transparent text-muted aria-pressed:border-accent aria-pressed:text-ink" aria-pressed={tab === name} onClick={() => setTab(name)}>{name}</button>
@@ -84,6 +86,7 @@ export default function ClassPage() {
           <li key={c.id}>
             <strong>{c.code}: {c.name}</strong>
             <div className={meta}>{c.lecturer_name ?? "No lecturer yet"}</div>
+            {c.lecturer && role !== "lecturer" && <ReportButton type="account" id={c.lecturer} label="Report lecturer" />}
           </li>
         ))}</ul>
       ) : empty("No courses yet."))}

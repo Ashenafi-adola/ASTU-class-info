@@ -47,7 +47,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     </div>
   );
 
-  const role = ROLE_LABEL[room?.my_role ?? "student"];
+  const role = !room && user?.is_staff ? "System Administrator" : ROLE_LABEL[room?.my_role ?? "student"];
   // The sidebar shrinks to icons when collapsed or on mid-size screens; the mobile drawer shows everything.
   const label = `group-data-collapsed:hidden max-[70rem]:hidden ${open ? "max-[40rem]:inline!" : ""}`;
   const extra = `group-data-collapsed:hidden max-[70rem]:hidden ${open ? "max-[40rem]:block!" : ""}`;
@@ -59,7 +59,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <nav className={`sticky top-0 flex h-screen flex-col gap-[.3rem] border-r border-line bg-panel px-4 py-5 max-[40rem]:fixed max-[40rem]:inset-y-0 max-[40rem]:left-0 max-[40rem]:z-[2] max-[40rem]:w-68 ${open ? "" : "max-[40rem]:hidden"}`}>
         <Brand className="mb-6 text-[13px]" textClass={label} />
         <h6 className={heading}>WORKSPACE</h6>
-        {menu(room).map(({ href, label: name, Icon }) => (
+        {menu(room, user?.is_staff).map(({ href, label: name, Icon }) => (
           <div key={href} className="contents">
             {name === "Notifications" && <h6 className={heading}>PREFERENCES</h6>}
             <Link href={href} title={name} className={`${item} no-underline hover:bg-soft ${path === href ? "bg-soft text-accent" : "text-muted"}`}>
