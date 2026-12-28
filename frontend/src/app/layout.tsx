@@ -23,6 +23,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             __html: `try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}`,
           }}
         />
+        <link rel="icon" href="/favicon.png" sizes="any" />
       </head>
       <body className={inter.className}>
         <AuthProvider value={{ user: user }}>
