@@ -82,6 +82,26 @@ def message_context(report, size=2):
     ]
 
 
+def _warn(report):
+    from apps.classes.models import Membership
+    from apps.discussions.models import DiscussionMessage
+    from apps.notifications.services import warn_users
+
+    if report.target_type == "class":
+        ids = Membership.objects.filter(
+            classroom_id=report.target_id, role="representative", status="active"
+        ).values_list("user_id", flat=True)
+        about = "your class"
+    elif report.target_type == "account":
+        ids, about = [report.target_id], "your account"
+    else:
+        ids = DiscussionMessage.objects.filter(pk=report.target_id).values_list(
+            "sender_id", flat=True
+        )
+        about = "a message you sent"
+    warn_users(list(ids), report, f"Warning about {about}: {report.reason}")
+
+
 @transaction.atomic
 def review(user, report, action):
     """Admin: dismiss, warn, suspend, deactivate, restore. Rep: dismiss, delete, escalate."""
@@ -89,6 +109,7 @@ def review(user, report, action):
     from apps.classes.models import Classroom
     from apps.common import access
     from apps.discussions.models import DiscussionMessage
+    from apps.discussions.services import broadcast
 
     report = Report.objects.select_for_update().get(pk=report.pk)
     open_statuses = ("pending", "escalated")
@@ -108,7 +129,12 @@ def review(user, report, action):
         raise ValidationError("This report is already closed.")
 
     if action == "delete" and report.target_type == "message":
-        DiscussionMessage.objects.filter(pk=report.target_id).update(is_deleted=True)
+        message = DiscussionMessage.objects.select_related("sender").get(
+            pk=report.target_id
+        )
+        message.is_deleted = True
+        message.save(update_fields=["is_deleted", "updated_at"])
+        broadcast(message, "deleted")  # disappears from open chats too
     elif (
         action in ("suspend", "deactivate", "restore")
         and report.target_type != "message"
@@ -126,6 +152,9 @@ def review(user, report, action):
             )
     elif action not in ("dismiss", "warn", "escalate"):
         raise ValidationError("That action does not apply to this report.")
+
+    if action == "warn":
+        _warn(report)
 
     report.status = {"dismiss": "dismissed", "escalate": "escalated"}.get(
         action, "resolved"
