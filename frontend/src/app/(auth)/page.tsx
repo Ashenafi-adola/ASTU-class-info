@@ -10,7 +10,7 @@ export default function Login() {
       <p className={meta}>Use your university account to access your academic workspace.</p>
       <SigninForm />
       <p className="mt-2 mb-0 text-right font-bold"><Link href="/reset-password">Forgot password?</Link></p>
-      <p className="text-center text-muted">New to Campus Class Info? <Link href="/register">Create an account</Link></p>
+      <p className="text-center text-muted">New to ASTU Class Info? <Link href="/register">Create an account</Link></p>
     </>
   );
 }

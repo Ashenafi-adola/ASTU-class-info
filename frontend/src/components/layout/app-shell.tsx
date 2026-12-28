@@ -15,7 +15,7 @@ const AUTH = ["/", "/register", "/verify-email", "/reset-password"];
 const Brand = ({ className = "mb-6", textClass = "" }: { className?: string; textClass?: string }) => (
   <div className={`flex items-center gap-[.7rem] leading-tight ${className}`}>
     <i className="grid size-[2.4rem] flex-none place-items-center rounded-lg bg-navy text-white"><GraduationCap size={20} /></i>
-    <span className={textClass}><b>Campus Class Info</b><small className="block opacity-70">ASTU Academic Portal</small></span></div>
+    <span className={textClass}><b>ASTU Class Info</b><small className="block opacity-70">ASTU Academic Portal</small></span></div>
 );
 
 export default function Shell({ children }: { children: React.ReactNode }) {
