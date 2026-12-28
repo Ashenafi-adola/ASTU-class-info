@@ -7,4 +7,4 @@ COPY . .
 RUN SECRET_KEY=build-only python manage.py collectstatic --noinput && useradd -m app && chown -R app /app
 USER app
 EXPOSE 8000
-CMD ["sh", "-c", "python manage.py migrate --noinput && daphne -b 0.0.0.0 -p ${PORT:-8000} config.asgi:application"]
+CMD ["sh", "-c", "python manage.py migrate --noinput || exit 1; if [ \"$RUN_BOT\" = true ]; then while true; do python manage.py run_bot; sleep 10; done & fi; exec daphne -b 0.0.0.0 -p ${PORT:-8000} config.asgi:application"]

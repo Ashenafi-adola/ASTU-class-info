@@ -2,8 +2,8 @@ x-backend: &backend
   build: .
   env_file: .env
   environment:
-    DATABASE_URL: postgresql://astu:astu@db:5432/astu
-    REDIS_URL: redis://redis:6379/0
+    DATABASE_URL: ${DATABASE_URL}
+    REDIS_URL: ${REDIS_URL}
 
 services:
   db:
