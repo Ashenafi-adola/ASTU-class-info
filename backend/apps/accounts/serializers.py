@@ -63,7 +63,7 @@ class MeSerializer(serializers.ModelSerializer):
 
     def get_picture_url(self, user):
         profile = getattr(user, "profile", None)
-        if not (profile and profile.picture_id and settings.CLOUDINARY_URL):
+        if not (profile and profile.picture_id and files.available()):
             return None
         return files.signed_url(profile.picture_id, seconds=3600)
 
