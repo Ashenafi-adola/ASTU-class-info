@@ -114,7 +114,7 @@ class RegisterTests(Base):
 
 class VerificationTests(Base):
     def test_resend_then_verify(self):
-        user = self.make_user()
+        user = self.make_user(is_email_verified=False)
         self.post("/resend-verification/", {"email": " S@astu.edu.et "})
         self.assertEqual(
             self.post("/verify-email/", self.link_params()).status_code, 200
