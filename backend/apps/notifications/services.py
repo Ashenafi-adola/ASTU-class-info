@@ -5,8 +5,16 @@ from datetime import timedelta
 from django.db import transaction
 from django.utils import timezone
 
+from . import telegram
 from .models import Notification, TelegramLink, TelegramLinkCode
-from .telegram import send_in_background
+
+
+def _chats(user_ids):
+    return list(
+        TelegramLink.objects.filter(user_id__in=user_ids, is_active=True).values_list(
+            "telegram_chat_id", flat=True
+        )
+    )
 
 
 def notify_class(classroom, kind, obj, text):
@@ -25,13 +33,32 @@ def notify_class(classroom, kind, obj, text):
             for i in ids
         ]
     )
-    chats = list(
-        TelegramLink.objects.filter(user_id__in=ids, is_active=True).values_list(
-            "telegram_chat_id", flat=True
+    chats = _chats(ids)
+    layout = getattr(telegram, kind)
+    # Built after commit, when a resource's files are all saved.
+    transaction.on_commit(
+        lambda: telegram.send_in_background(
+            chats, layout(obj), f"/classes/{classroom.pk}"
         )
     )
+
+
+def warn_users(user_ids, report, text):
+    """A personal notice: shown whatever classes the person belongs to."""
+    Notification.objects.bulk_create(
+        [
+            Notification(
+                recipient_id=i,
+                notification_type="warning",
+                reference_id=report.pk,
+                message=text[:255],
+            )
+            for i in user_ids
+        ]
+    )
+    chats = _chats(user_ids)
     transaction.on_commit(
-        lambda: send_in_background(chats, f"{classroom.name}: {text}")
+        lambda: telegram.send_in_background(chats, telegram.warning(text))
     )
 
 

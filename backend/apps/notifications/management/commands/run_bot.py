@@ -12,8 +12,9 @@ from telegram.ext import Application, CommandHandler, ContextTypes, filters
 from apps.notifications import services
 
 HELP = (
-    "To link your account, open Notifications in ASTU Class Info and press "
-    "Connect Telegram.\n/stop turns notifications off."
+    "👋 Welcome to ASTU Class Info\n\n"
+    "To link your account, open Notifications in the app and press Connect Telegram.\n\n"
+    "/stop turns notifications off."
 )
 
 
@@ -30,16 +31,21 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(HELP)
         return
     user = await db(services.link_chat, context.args[0], update.effective_chat.id)
+    if not user:
+        await update.message.reply_text(
+            "❌ That link is invalid or expired. Press Connect Telegram in the app again."
+        )
+        return
     await update.message.reply_text(
-        f"Linked. Hi {user.full_name}!" if user else "That link is invalid or expired."
+        f"✅ Linked. Hi {user.full_name}!\n\nYou will get new announcements and learning "
+        "materials here. Send /stop to turn them off."
     )
 
 
 async def stop(update: Update, context: ContextTypes.DEFAULT_TYPE):
     removed = await db(services.unlink_chat, update.effective_chat.id)
-    await update.message.reply_text(
-        "Notifications off." if removed else "No account is linked."
-    )
+    text = "🔕 Notifications are off." if removed else "No account is linked."
+    await update.message.reply_text(text)
 
 
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
