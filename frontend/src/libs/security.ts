@@ -20,7 +20,7 @@ export function buildCsp(nonce: string): string {
         "default-src": "'self'",
         "script-src": `'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
         "style-src": "'self' 'unsafe-inline' https://fonts.googleapis.com",
-        "img-src": "'self' blob: data:",
+        "img-src": `'self' blob: data: ${api ?? ""} https://api.cloudinary.com https://res.cloudinary.com`,
         "font-src": "'self' https://fonts.gstatic.com",
         "connect-src": `'self' ${api ?? ""} ${socket}${isDev ? " ws:" : ""}`.trim(),
         "object-src": "'none'",
