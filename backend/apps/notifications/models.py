@@ -6,7 +6,9 @@ from apps.common.models import BaseModel
 
 class Notification(BaseModel):
     recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
-    classroom = models.ForeignKey("classes.Classroom", on_delete=models.CASCADE)
+    classroom = models.ForeignKey(
+        "classes.Classroom", null=True, blank=True, on_delete=models.CASCADE
+    )  # null = personal
     notification_type = models.CharField(max_length=30)
     reference_id = models.UUIDField()
     message = models.CharField(max_length=255)

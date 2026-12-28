@@ -1,4 +1,5 @@
-from apps.notifications import services
+from apps.announcements.models import Announcement
+from apps.notifications import services, telegram
 from apps.notifications.models import TelegramLink
 
 
@@ -32,3 +33,29 @@ def test_telegram_status(api, world):
     assert api(world["rep"]).get("/api/notifications/telegram/").data == {
         "connected": False
     }
+
+
+def test_telegram_message_is_formatted_and_escaped(api, world):
+    api(world["rep"]).post(
+        f"/api/announcements/{world['room'].id}/",
+        {"title": "<Quiz>", "content": "a & b"},
+    )
+    text = telegram.announcement(Announcement.objects.get())
+    assert "<b>&lt;Quiz&gt;</b>" in text and "a &amp; b" in text
+
+
+def test_warning_reaches_the_person(api, world, make_user):
+    c = api(world["rep"])
+    pk = c.post(
+        "/api/reports/",
+        {
+            "target_type": "account",
+            "target_id": str(world["student"].id),
+            "reason": "Spam",
+        },
+    ).data["id"]
+    api(make_user("boss", is_staff=True)).post(
+        f"/api/reports/{pk}/review/", {"action": "warn"}
+    )
+    notes = api(world["student"]).get("/api/notifications/").data["results"]
+    assert notes[0]["message"] == "Warning about your account: Spam"

@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.db.models import Q
 from rest_framework import generics, serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -25,10 +26,12 @@ class NotificationList(generics.ListAPIView):
     serializer_class = NotificationSerializer
 
     def get_queryset(self):
+        mine = self.request.user.memberships.filter(status="active").values(
+            "classroom_id"
+        )
         return Notification.objects.filter(
+            Q(classroom__isnull=True) | Q(classroom_id__in=mine),
             recipient=self.request.user,
-            classroom__memberships__user=self.request.user,
-            classroom__memberships__status="active",
         )
 
 
