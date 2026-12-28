@@ -1,9 +1,10 @@
 "use client";
 import { chip, empty, list, meta, note, panel } from "@/components/ui/styles";
+import Paged from "@/components/search/paged";
 import { useCourses } from "@/hooks/use-class-content";
 import { useRoom } from "@/hooks/use-classes";
 import { useSearch } from "@/hooks/use-search";
-import type { Filters } from "@/libs/api";
+import { listAnnouncements, listResources, type Filters } from "@/libs/api";
 import { downloadFile } from "@/libs/download";
 import { Download } from "lucide-react";
 
@@ -45,20 +46,19 @@ export default function SearchResults({ filters }: { filters: Required<Filters> 
       ))}</ul> : nothing}
 
       <h2>Announcements</h2>
-      {news.data?.results.length ? <ul className={list}>{news.data.results.map((a) => (
-        <li key={a.id}><strong>{a.title}</strong><p>{a.content}</p>
-          <div className={meta}>{a.author_name}</div></li>
-      ))}</ul> : nothing}
+      {room && <Paged key={`news:${JSON.stringify(filters)}`} first={news.data}
+        load={(page) => listAnnouncements(room.id, { q: filters.q, course: filters.course, page })}
+        render={(a) => <><strong>{a.title}</strong><p>{a.content}</p>
+          <div className={meta}>{a.author_name}</div></>} />}
 
-      <h2>Resources</h2>
-      {room && files.data?.results.length ? <ul className={list}>{files.data.results.map((r) => (
-        <li key={r.id}><strong>{r.title}</strong><div className={meta}>{r.category}</div>
+      <h2 className="mt-6">Resources</h2>
+      {room && <Paged key={`files:${JSON.stringify(filters)}`} first={files.data}
+        load={(page) => listResources(room.id, { ...filters, page })}
+        render={(r) => <><strong>{r.title}</strong><div className={meta}>{r.category}</div>
           {r.files.map((f) => (
             <button key={f.id} className={chip} onClick={() => downloadFile(room.id, f.id)}>
               <Download size={13} />{f.original_name}</button>
-          ))}
-        </li>
-      ))}</ul> : nothing}
+          ))}</>} />}
     </>
   );
 }

@@ -2,7 +2,7 @@
 import { plain } from "@/components/ui/styles";
 import { Bell, GraduationCap, LogOut, Menu, PanelLeft } from "lucide-react";
 import Link from "next/link";
-import { redirect, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import Art from "@/components/ui/art";
 import ThemeToggle from "./theme-toggle";
@@ -80,14 +80,14 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <button className={`${plain} max-[40rem]:hidden`} aria-label="Collapse menu" onClick={() => setFolded(!folded)}>
             <PanelLeft size={18} /></button>
           <b className="border-l border-line pl-4 text-muted max-[40rem]:hidden">{role} workspace</b>
-          <form action="/dashboard" className="ml-auto w-[250px] max-[40rem]:hidden">
+          <form action="/search" className="ml-auto w-[250px] max-[40rem]:hidden">
             <input className="px-3 py-[7px] text-[12px]" name="q" type="search" placeholder="Search announcements, files…" aria-label="Search" />
           </form>
           <Link href="/notifications" className="grid text-ink" aria-label="Notifications"><Bell size={18} /></Link>
           {rooms.length > 1 && (
             <select className="w-auto max-w-[12rem]" aria-label="Switch class" value={room?.id} onChange={(e) => {
               sessionStorage.setItem("room", e.target.value);
-              redirect("/dashboard");
+              location.assign("/dashboard");
             }}>
               {rooms.map((r) => <option key={r.id} value={r.id}>{r.name} {r.section}</option>)}
             </select>

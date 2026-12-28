@@ -3,7 +3,7 @@ import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { note as muted } from "./styles";
 
-type Field = { name: string; label: string; type?: string; optional?: boolean; placeholder?: string;
+type Field = { name: string; label: string; type?: string; optional?: boolean; placeholder?: string; value?: string;
   options?: { id: string; name: string }[] };
 
 export default function Form({ fields, submit, onSubmit }: {
@@ -35,7 +35,7 @@ export default function Form({ fields, submit, onSubmit }: {
   }
 
   return (
-    <form className="grid gap-[.8rem]" onSubmit={handle}>
+    <form method="post" className="grid gap-[.8rem]" onSubmit={handle}>
       {fields.map((f) => (
         <label key={f.name} className="grid gap-1 text-[.9rem] font-semibold">
           {f.label}
@@ -44,7 +44,7 @@ export default function Form({ fields, submit, onSubmit }: {
               {f.options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
             </select>
           ) : f.type === "textarea" ? (
-            <textarea name={f.name} rows={4} required={!f.optional} />
+            <textarea name={f.name} defaultValue={f.value} rows={4} required={!f.optional} />
           ) : f.type === "password" ? (
             <span className="relative">
               <input name={f.name} type={show ? "text" : "password"} placeholder={f.placeholder} required />
@@ -52,7 +52,7 @@ export default function Form({ fields, submit, onSubmit }: {
                 {show ? <EyeOff size={16} /> : <Eye size={16} />}</button>
             </span>
           ) : (
-            <input placeholder={f.placeholder} multiple={f.type === "file"} name={f.name} type={f.type ?? "text"} required={!f.optional} />
+            <input defaultValue={f.value} placeholder={f.placeholder} multiple={f.type === "file"} name={f.name} type={f.type ?? "text"} required={!f.optional} />
           )}
         </label>
       ))}
