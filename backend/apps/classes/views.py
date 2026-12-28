@@ -74,6 +74,16 @@ class MemberAction(ScopedView):
         return Response(MembershipSerializer(member).data)
 
 
+class RepresentativeList(ScopedView):
+    """Names only, so anyone in the class (lecturers too) can report a representative."""
+
+    def get(self, request, classroom_id):
+        reps = services.active_reps(self.classroom()).select_related("user")
+        return Response(
+            [{"id": str(m.user_id), "full_name": m.user.full_name} for m in reps]
+        )
+
+
 class LeaveView(ScopedView):
     def post(self, request, classroom_id):
         services.leave(request.user, self.classroom())

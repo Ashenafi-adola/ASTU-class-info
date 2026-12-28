@@ -13,5 +13,6 @@ urlpatterns = [
         "<uuid:classroom_id>/members/<uuid:member_id>/<str:action>/",
         views.MemberAction.as_view(),
     ),
+    path("<uuid:classroom_id>/representatives/", views.RepresentativeList.as_view()),
     path("<uuid:classroom_id>/leave/", views.LeaveView.as_view()),
 ]
