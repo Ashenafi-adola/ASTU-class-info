@@ -10,6 +10,8 @@ import cloudinary.utils
 from django.conf import settings
 from rest_framework.exceptions import ValidationError
 
+from . import local_storage
+
 OLE = b"\xd0\xcf\x11\xe0"
 ZIP = b"PK\x03\x04"
 ALLOWED = {  # extension: accepted leading bytes (None = must be UTF-8 text)
@@ -45,19 +47,27 @@ def validate_upload(f):
         raise ValidationError(f"{f.name}: content does not match the file extension.")
 
 
+def available():
+    return bool(settings.CLOUDINARY_URL) or local_storage.enabled()
+
+
 def store(f, folder):
     """Upload as an authenticated (non-public) asset and return model fields."""
     validate_upload(f)
-    if not settings.CLOUDINARY_URL:
+    if local_storage.enabled():
+        public_id = f"{folder}/{uuid.uuid4().hex}/{local_storage.safe_name(f.name)}"
+        local_storage.save(f, public_id)
+    elif settings.CLOUDINARY_URL:
+        public_id = cloudinary.uploader.upload(
+            f,
+            resource_type="raw",
+            type="authenticated",
+            public_id=f"{folder}/{uuid.uuid4().hex}{Path(f.name).suffix.lower()}",
+        )["public_id"]
+    else:
         raise ValidationError("File storage is not configured (set CLOUDINARY_URL).")
-    result = cloudinary.uploader.upload(
-        f,
-        resource_type="raw",
-        type="authenticated",
-        public_id=f"{folder}/{uuid.uuid4().hex}{Path(f.name).suffix.lower()}",
-    )
     return {
-        "cloudinary_public_id": result["public_id"],
+        "cloudinary_public_id": public_id,
         "original_name": f.name[:255],
         "mime_type": f.content_type,
         "size_bytes": f.size,
@@ -66,6 +76,8 @@ def store(f, folder):
 
 def signed_url(public_id, seconds=300):
     """Call only after an authorization check."""
+    if local_storage.enabled():
+        return local_storage.url(public_id, seconds)
     if not settings.CLOUDINARY_URL:
         raise ValidationError("File storage is not configured (set CLOUDINARY_URL).")
     return cloudinary.utils.private_download_url(

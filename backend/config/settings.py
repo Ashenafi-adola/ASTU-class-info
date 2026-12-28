@@ -137,6 +137,8 @@ BREVO_API_KEY = env("BREVO_API_KEY", "")
 EMAIL_FROM = env("EMAIL_FROM", "no-reply@example.com")
 
 CLOUDINARY_URL = env("CLOUDINARY_URL", "")
+# This server's public address, for download links in local file mode.
+BACKEND_URL = env("BACKEND_URL", "http://localhost:8000")
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = MAX_UPLOAD_BYTES
 
