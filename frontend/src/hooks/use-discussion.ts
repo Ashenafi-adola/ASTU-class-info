@@ -1,6 +1,6 @@
 "use client";
 
-import { deleteMessage, getAttachmentUrl, listMessages, sendMessage } from "@/libs/api";
+import { deleteMessage, editMessage, getAttachmentUrl, listMessages, sendMessage } from "@/libs/api";
 import { getAccessToken, socketUrl } from "@/libs/direct";
 import type { Message } from "@/libs/types";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
@@ -66,8 +66,9 @@ export function useDiscussion(id: string) {
     try {
       const message = await sendMessage(id, data);
       setMessages((list) => merge(list, [message]));
-      setText("");
-      setFiles([]);
+      // Keep whatever was typed or attached while this one was on its way.
+      setText((now) => (now === text ? "" : now));
+      setFiles((now) => (now === files ? [] : now));
     } catch (err) { fail(err as Error); }
     setBusy(false);
   }
@@ -93,6 +94,11 @@ export function useDiscussion(id: string) {
       .then(() => setMessages((list) => merge(list, [{ ...m, is_deleted: true }]))).catch(fail);
   }
 
-  return { messages, text, setText, files, setFiles, online, error, busy, older, stream,
+  const edit = async (m: Message, body: string) => {
+    const saved = await editMessage(id, m.id, body);
+    setMessages((list) => merge(list, [saved]));
+  };
+
+  return { edit, messages, text, setText, files, setFiles, online, error, busy, older, stream,
     send, attach, download, loadOlder, remove };
 }
