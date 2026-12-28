@@ -16,7 +16,8 @@ export type Report = { id: string; target_type: "class" | "account" | "message";
   context?: { id: string; sender_name: string; content: string; reported: boolean }[] };
 export type Unrepresented = { id: string; name: string; status: string;
   candidates: { id: string; full_name: string }[] };
-export type Message = { id: string; sender: string; sender_name: string; content: string;
+export type Message = { id: string; sender: string; sender_name: string; sender_is_rep?: boolean;
+  updated_at?: string; content: string;
   is_deleted: boolean; created_at: string; attachments: { id: string; name: string }[] };
 
 export type FieldErrors = Record<string, string[]>;
