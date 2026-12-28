@@ -3,6 +3,7 @@ from channels.layers import get_channel_layer
 from django.db import transaction
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
+from apps.classes.models import Membership
 from apps.common import access, files
 from apps.reports.services import log_action
 
@@ -13,12 +14,23 @@ def group_name(classroom_id):
     return f"class-{classroom_id}"
 
 
-def serialize(m):
+def rep_ids(classroom_id):
+    return set(
+        Membership.objects.filter(
+            classroom_id=classroom_id, role="representative", status="active"
+        ).values_list("user_id", flat=True)
+    )
+
+
+def serialize(m, reps=None):
     deleted = m.is_deleted
+    if reps is None:
+        reps = rep_ids(m.classroom_id)
     return {
         "id": str(m.id),
         "sender": str(m.sender_id),
         "sender_name": m.sender.full_name,
+        "sender_is_rep": m.sender_id in reps,
         "content": "" if deleted else m.content,
         "is_deleted": deleted,
         "created_at": m.created_at.isoformat(),
