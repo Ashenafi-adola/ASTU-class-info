@@ -2,7 +2,7 @@
 import { plain } from "@/components/ui/styles";
 import { Bell, GraduationCap, LogOut, Menu, PanelLeft } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { redirect, usePathname } from "next/navigation";
 import { useState } from "react";
 import Art from "@/components/ui/art";
 import ThemeToggle from "./theme-toggle";
@@ -87,7 +87,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           {rooms.length > 1 && (
             <select className="w-auto max-w-[12rem]" aria-label="Switch class" value={room?.id} onChange={(e) => {
               sessionStorage.setItem("room", e.target.value);
-              location.assign("/dashboard");
+              redirect("/dashboard");
             }}>
               {rooms.map((r) => <option key={r.id} value={r.id}>{r.name} {r.section}</option>)}
             </select>

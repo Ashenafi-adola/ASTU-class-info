@@ -2,12 +2,13 @@ import Shell from "@/components/layout/app-shell";
 import { AuthProvider } from "@/context/auth-context";
 import { ThemeProvider } from "@/context/theme-context";
 import { headers } from "next/headers";
-import { Inter } from "next/font/google";
 import { getCurrentUser } from "@/libs/auth/session";
 import "@/styles/globals.css";
+import { Inter } from "next/font/google";
+
+const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 export const metadata = { title: "ASTU Class Info" };
-const inter = Inter({ subsets: ["latin"], weight: ["400", "600", "700"] });
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
