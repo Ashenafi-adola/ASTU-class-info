@@ -42,7 +42,7 @@ class User(BaseModel, AbstractBaseUser, PermissionsMixin):
     email = models.EmailField(unique=True)
     first_name = models.CharField(max_length=150)
     last_name = models.CharField(max_length=150, blank=True, null=True)
-    is_email_verified = models.BooleanField(default=False)
+    is_email_verified = models.BooleanField(default=True) # let the this be true for now it will be changed when email is fully working
     is_active = models.BooleanField(default=True)  # False = suspended/deactivated
     is_staff = models.BooleanField(default=False)  # System Administrator
     telegram = models.CharField(max_length=255, blank=True, default="")
