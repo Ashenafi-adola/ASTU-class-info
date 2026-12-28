@@ -3,10 +3,12 @@ import { chip, empty as blank, list, meta, note, panel, quiet, row, tag } from "
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
+import PostActions from "@/components/class/post-actions";
+import Representatives from "@/components/class/representatives";
 import ReportButton from "@/components/reports/report-button";
 import { useAnnouncements, useCourses, useResources } from "@/hooks/use-class-content";
 import { useClasses } from "@/hooks/use-classes";
-import { createClassCode, leaveClass } from "@/libs/api";
+import { createClassCode, leaveClass, revokeClassCode } from "@/libs/api";
 import { downloadFile } from "@/libs/download";
 import { openRoom } from "@/libs/open-room";
 import { Download } from "lucide-react";
@@ -26,6 +28,10 @@ export default function ClassPage() {
 
   const where = (courseId: string | null) =>
     courseId ? courses.find((c) => c.id === courseId)?.code : "Class-wide";
+
+  // You manage what you publish: representatives class-wide posts, lecturers their course.
+  const mine = (course: string | null) => role === "representative" ? !course
+    : role === "lecturer" && courses.some((c) => c.id === course);
 
   const empty = (text: string) => <p className={blank}>{text}</p>;
 
@@ -53,9 +59,14 @@ export default function ClassPage() {
             .then((r) => setCode(r.code)).catch((e) => setError(e.message))}>
             New class code
           </button>
+          <button className={quiet} onClick={() => {
+            if (confirm("Revoke the class code? Nobody will be able to join with it."))
+              revokeClassCode(id).then(() => setCode("")).catch((e) => setError(e.message));
+          }}>Revoke code</button>
         </div>
       )}
       {room && <ReportButton type="class" id={id} label="Report class" />}
+      {role === "lecturer" && <Representatives room={id} />}
       <nav className="mb-4 flex gap-1 overflow-x-auto border-b border-line">
         {["Announcements", "Resources", "Courses"].map((name) => (
           <button key={name} className="rounded-none border-0 border-b-3 border-transparent bg-transparent text-muted aria-pressed:border-accent aria-pressed:text-ink" aria-pressed={tab === name} onClick={() => setTab(name)}>{name}</button>
@@ -66,6 +77,7 @@ export default function ClassPage() {
           <li key={n.id}>
             <div className={row}><strong>{n.title}</strong><span className={`${tag} bg-soft`}>{where(n.course)}</span></div>
             <p>{n.content}</p>
+            {mine(n.course) && <PostActions kind="announcements" room={id} id={n.id} title={n.title} body={n.content} onError={setError} />}
           </li>
         ))}</ul>
       ) : empty("No announcements yet."))}
@@ -76,6 +88,7 @@ export default function ClassPage() {
               {r.files.map((f) => (
                 <button key={f.id} className={chip} onClick={() => downloadFile(id, f.id)}><Download size={13} />{f.original_name}</button>
               ))}
+              {mine(r.course) && <PostActions kind="resources" room={id} id={r.id} title={r.title} onError={setError} />}
             </div>
             <span className={`${tag} bg-soft`}>{where(r.course)}</span>
           </li>
