@@ -90,11 +90,11 @@ export const inviteLecturer = (room: string, course: string) =>
     request<{ code: string }>(`/courses/${room}/${course}/lecturer`, { body: {} });
 export const removeLecturer = (room: string, course: string) =>
     mutate(`courses:${room}`, `/courses/${room}/${course}/lecturer`, { method: "DELETE" });
-export const listAnnouncements = (room: string, query?: Filters) =>
+export const listAnnouncements = (room: string, query?: Filters & { page?: number }) =>
     request<Page<Announcement>>(`/announcements/${room}`, { query });
 export const createAnnouncement = (room: string, body: object) =>
     mutate(`announcements:${room}`, `/announcements/${room}`, { body });
-export const listResources = (room: string, query?: Filters) =>
+export const listResources = (room: string, query?: Filters & { page?: number }) =>
     request<Page<Resource>>(`/resources/${room}`, { query });
 export const searchCourses = (room: string, q: string) =>
     request<Course[]>(`/courses/${room}`, { query: { q } });
@@ -105,6 +105,19 @@ export async function uploadResource(room: string, body: FormData) {
 
 export const getFileUrl = (room: string, file: string) =>
     request<{ url: string }>(`/resources/${room}/files/${file}/url`);
+
+const content = (kind: "announcements" | "resources", room: string, id: string) =>
+    `/${kind}/${room}/${id}`;
+export const editContent = (kind: "announcements" | "resources", room: string, id: string, body: object) =>
+    mutate(`${kind}:${room}`, content(kind, room, id), { method: "PATCH", body });
+export const deleteContent = (kind: "announcements" | "resources", room: string, id: string) =>
+    mutate(`${kind}:${room}`, content(kind, room, id), { method: "DELETE" });
+export const revokeClassCode = (room: string) =>
+    request<null>(`/classes/${room}/code`, { method: "DELETE" });
+export const listRepresentatives = (room: string) =>
+    request<{ id: string; full_name: string }[]>(`/classes/${room}/representatives`);
+export const editMessage = (room: string, id: string, body: string) =>
+    request<Message>(`/discussions/${room}/messages/${id}`, { method: "PATCH", body: { content: body } });
 
 /* Discussions */
 export const listMessages = (room: string, page?: number) =>
