@@ -127,7 +127,7 @@ FRONTEND_URL = env("FRONTEND_URL", "http://localhost:3000")
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "Africa/Addis_Ababa"
 USE_TZ = True
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
