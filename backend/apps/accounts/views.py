@@ -1,4 +1,3 @@
-from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
 from django.core import signing
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -9,9 +8,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common import files
-from apps.common.email import send_email
 
-from . import tokens
+from . import services, tokens
 from .models import User, UserProfile
 from .serializers import MeSerializer, RegisterSerializer
 
@@ -27,27 +25,13 @@ class Public(APIView):
         return str(data.get(name) or "") if hasattr(data, "get") else ""
 
 
-def send_verification(user):
-    link = (
-        f"{settings.FRONTEND_URL}/verify-email?token={tokens.verification_token(user)}"
-    )
-    send_email(
-        user.email, "Verify your ASTU Class Info account", f"Open to verify: {link}"
-    )
-
-
-def find_user(email, **filters):
-    email = email.strip().lower()
-    return User.objects.filter(email=email, **filters).first()
-
-
 class RegisterView(Public, generics.CreateAPIView):
     serializer_class = RegisterSerializer
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        send_verification(serializer.save())
+        services.send_verification(serializer.save())
         return Response(
             {"detail": "Check your email to verify your account."},
             status=status.HTTP_201_CREATED,
@@ -67,9 +51,11 @@ class VerifyEmailView(Public):
 
 class ResendVerificationView(Public):
     def post(self, request):
-        user = find_user(self.field("email"), is_email_verified=False, is_active=True)
+        user = services.find_user(
+            self.field("email"), is_email_verified=False, is_active=True
+        )
         if user:
-            send_verification(user)
+            services.send_verification(user)
         return Response(
             {"detail": "If the account needs verification, a link was sent."}
         )
@@ -77,11 +63,9 @@ class ResendVerificationView(Public):
 
 class PasswordResetView(Public):
     def post(self, request):
-        user = find_user(self.field("email"), is_active=True)
+        user = services.find_user(self.field("email"), is_active=True)
         if user:
-            token = tokens.password_reset_token.make_token(user)
-            link = f"{settings.FRONTEND_URL}/reset-password?uid={user.pk}&token={token}"
-            send_email(user.email, "Reset your password", f"Open to reset: {link}")
+            services.send_password_reset(user)
         return Response({"detail": "If that account exists, a reset link was sent."})
 
 

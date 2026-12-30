@@ -28,7 +28,7 @@ class Base(TestCase):
 
     def setUp(self):
         cache.clear()  # reset throttle counters
-        patcher = patch("apps.accounts.views.send_email")
+        patcher = patch("apps.accounts.services.send_email")
         self.send_email = patcher.start()
         self.addCleanup(patcher.stop)
 
