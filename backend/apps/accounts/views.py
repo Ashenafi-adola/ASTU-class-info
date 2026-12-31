@@ -31,9 +31,15 @@ class RegisterView(Public, generics.CreateAPIView):
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        services.send_verification(serializer.save())
+        user = serializer.save()
+        # Verification is skipped while accounts start as verified (see models.User).
+        if user.is_email_verified:
+            detail = "Account created. You can sign in now."
+        else:
+            services.send_verification(user)
+            detail = "Check your email to verify your account."
         return Response(
-            {"detail": "Check your email to verify your account."},
+            {"detail": detail},
             status=status.HTTP_201_CREATED,
         )
 

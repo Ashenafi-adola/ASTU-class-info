@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import { ApiError, buildQueryString, extractApiError, parseJson, toFieldErrors, type QueryValue } from "./api-core";
 import { upload } from "./direct";
 import { invalidateQuery } from "./query-cache";
@@ -45,7 +44,9 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     if (!res.ok) {
         if (res.status === 401 && !redirectingToSignin) {
             redirectingToSignin = true;
-            redirect("/");
+            // A full reload is intended: it clears the previous page's state.
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+            window.location.assign("/");
         }
         throw new ApiError(extractApiError(data), res.status, toFieldErrors(data));
     }
