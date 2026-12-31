@@ -1,3 +1,4 @@
+from apps.accounts.models import UserProfile
 from datetime import timedelta
 
 import pytest
@@ -60,3 +61,14 @@ def test_rep_can_delete_and_content_is_hidden(api, world):
 def test_messages_do_not_notify(api, world):
     api(world["student"]).post(url(world), {"content": "hi"})
     assert api(world["rep"]).get("/api/notifications/").data["count"] == 0
+
+
+def test_messages_carry_the_sender_picture_when_there_is_one(api, world, settings):
+    settings.DEBUG, settings.CLOUDINARY_URL = True, ""
+    url = f"/api/discussions/{world['room'].id}/messages/"
+    client = api(world["student"])
+    assert client.post(url, {"content": "hi"}).data["sender_picture"] is None
+    UserProfile.objects.update_or_create(
+        user=world["student"], defaults={"picture_id": "profiles/a/me.png"}
+    )
+    assert "/files/" in client.get(url).data["results"][0]["sender_picture"]

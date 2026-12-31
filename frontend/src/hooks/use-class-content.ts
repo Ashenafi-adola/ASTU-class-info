@@ -24,3 +24,12 @@ export function useMembers(room?: string) {
     const { data, error } = useQuery(`members:${room}`, () => listMembers(room!), { ...FRESH, enabled: !!room });
     return { members: data ?? [], error };
 }
+
+/** One course's posts. The keys start with the class keys, so edits refresh them too. */
+export function useCourseContent(room: string, course: string) {
+    const news = useQuery(`announcements:${room}:course:${course}`,
+        () => listAnnouncements(room, { course }), FRESH);
+    const files = useQuery(`resources:${room}:course:${course}`,
+        () => listResources(room, { course }), FRESH);
+    return { news, files };
+}

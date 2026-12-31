@@ -97,7 +97,7 @@ export default function ClassPage() {
       {tab === "Courses" && (courses.length ? (
         <ul className={list}>{courses.map((c) => (
           <li key={c.id}>
-            <strong>{c.code}: {c.name}</strong>
+            <Link href={`/classes/${id}/courses/${c.id}`}><strong>{c.code}: {c.name}</strong></Link>
             <div className={meta}>{c.lecturer_name ?? "No lecturer yet"}</div>
             {c.lecturer && role !== "lecturer" && <ReportButton type="account" id={c.lecturer} label="Report lecturer" />}
           </li>

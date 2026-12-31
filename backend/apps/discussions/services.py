@@ -3,6 +3,7 @@ from channels.layers import get_channel_layer
 from django.db import transaction
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
+from apps.accounts.models import UserProfile
 from apps.classes.models import Membership
 from apps.common import access, files
 from apps.reports.services import log_action
@@ -22,15 +23,29 @@ def rep_ids(classroom_id):
     )
 
 
-def serialize(m, reps=None):
+def picture_urls(user_ids):
+    """Short-lived picture links for chat avatars, only for people who have a picture."""
+    if not files.available():
+        return {}
+    rows = UserProfile.objects.filter(user_id__in=user_ids).exclude(picture_id="")
+    return {
+        user_id: files.signed_url(picture_id, seconds=3600)
+        for user_id, picture_id in rows.values_list("user_id", "picture_id")
+    }
+
+
+def serialize(m, reps=None, pictures=None):
     deleted = m.is_deleted
     if reps is None:
         reps = rep_ids(m.classroom_id)
+    if pictures is None:
+        pictures = picture_urls([m.sender_id])
     return {
         "id": str(m.id),
         "sender": str(m.sender_id),
         "sender_name": m.sender.full_name,
         "sender_is_rep": m.sender_id in reps,
+        "sender_picture": pictures.get(m.sender_id),
         "content": "" if deleted else m.content,
         "is_deleted": deleted,
         "created_at": m.created_at.isoformat(),

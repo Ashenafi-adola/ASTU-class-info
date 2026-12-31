@@ -18,6 +18,9 @@ const linked = (text: string) => text.split(/(https?:\/\/[^\s]+)/g).map((part, i
 
 type Props = {
   m: Message;
+  /** Whether this message's options are showing; the page keeps only one open. */
+  open: boolean;
+  setOpen: (open: boolean) => void;
   /** First of a run by the same person: shows the name and picture. */
   first: boolean;
   mine: boolean;
@@ -27,8 +30,8 @@ type Props = {
   edit: (m: Message, content: string) => Promise<void>;
 };
 
-export default function MessageBubble({ m, first, mine, moderator, download, remove, edit }: Props) {
-  const [open, setOpen] = useState(false);
+export default function MessageBubble({ open, setOpen, m, first, mine, moderator, download, remove, edit }: Props) {
+  const [broken, setBroken] = useState<string | null>();
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
@@ -42,8 +45,13 @@ export default function MessageBubble({ m, first, mine, moderator, download, rem
 
   return (
     <div className={`group flex gap-2 ${mine ? "flex-row-reverse" : ""} ${first ? "mt-3" : "mt-[2px]"}`}>
-      {!mine && <span aria-hidden className={`grid size-9 flex-none place-items-center rounded-full text-[.75rem] font-bold text-white ${first ? "" : "invisible"}`}
-        style={{ background: colorOf(m.sender) }}>{initials(m.sender_name)}</span>}
+      {!mine && <span aria-hidden className={`grid size-9 flex-none place-items-center overflow-hidden rounded-full text-[.75rem] font-bold text-white ${first ? "" : "invisible"}`}
+        style={{ background: colorOf(m.sender) }}>
+        {m.sender_picture && m.sender_picture !== broken
+          // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL
+          ? <img src={m.sender_picture} alt="" className="size-full object-cover" onError={() => setBroken(m.sender_picture)} />
+          : initials(m.sender_name)}
+      </span>}
       <div className={`flex min-w-0 max-w-[min(78%,36rem)] flex-col ${mine ? "items-end" : "items-start"}`}>
         {!mine && first && (
           <div className="mb-1 flex items-center gap-2 px-1 text-[.8rem] font-bold">

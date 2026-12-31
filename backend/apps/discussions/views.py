@@ -29,8 +29,9 @@ class MessageList(Base):
         paginator = PageNumberPagination()
         reps = services.rep_ids(classroom_id)
         page = paginator.paginate_queryset(qs, request)
+        pictures = services.picture_urls({m.sender_id for m in page})
         return paginator.get_paginated_response(
-            [services.serialize(m, reps) for m in page]
+            [services.serialize(m, reps, pictures) for m in page]
         )
 
     def post(self, request, classroom_id):

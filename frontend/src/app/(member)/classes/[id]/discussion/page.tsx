@@ -7,10 +7,12 @@ import { useDiscussion } from "@/hooks/use-discussion";
 import type { Message } from "@/libs/types";
 import { LoaderCircle, Paperclip, Send, X } from "lucide-react";
 import { useParams } from "next/navigation";
+import { useState } from "react";
 
 export default function Discussion() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
+  const [openId, setOpenId] = useState<string | null>(null);
   const me = user?.id;
   const { classes } = useClasses();
   const room = classes.find((c) => c.id === id);
@@ -42,7 +44,7 @@ export default function Discussion() {
         {messages.map((m, i) => (
           <div key={m.id} className="contents">
             {(i === 0 || day(messages[i - 1]) !== day(m)) && <span className="mt-4 self-center rounded-full bg-soft px-3 py-1 text-[.72rem] font-semibold text-muted">{dayLabel(m)}</span>}
-            <MessageBubble m={m} first={starts(m, messages[i - 1])} mine={m.sender === me}
+            <MessageBubble open={openId === m.id} setOpen={(open: boolean) => setOpenId(open ? m.id : null)} m={m} first={starts(m, messages[i - 1])} mine={m.sender === me}
               moderator={room?.my_role === "representative"} download={download} remove={remove} edit={edit} />
           </div>
         ))}
