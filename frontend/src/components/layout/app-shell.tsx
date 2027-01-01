@@ -60,7 +60,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div data-collapsed={folded || undefined} className="group grid min-h-screen grid-cols-[232px_minmax(0,1fr)] data-collapsed:grid-cols-[72px_minmax(0,1fr)] max-[70rem]:grid-cols-[72px_minmax(0,1fr)] max-[40rem]:block">
-      <nav className={`sticky top-0 flex h-screen flex-col gap-[.3rem] overflow-y-auto border-r border-line bg-panel px-4 py-5 max-[40rem]:fixed max-[40rem]:inset-y-0 max-[40rem]:left-0 max-[40rem]:z-[2] max-[40rem]:w-68 ${open ? "" : "max-[40rem]:hidden"}`}>
+      <nav className={`sticky top-0 flex h-dvh flex-col gap-[.3rem] overflow-y-auto border-r border-line bg-panel px-4 py-5 max-[40rem]:fixed max-[40rem]:inset-y-0 max-[40rem]:left-0 max-[40rem]:z-[2] max-[40rem]:w-68 ${open ? "" : "max-[40rem]:hidden"}`}>
         <Brand className="mb-6 text-[13px]" textClass={label} />
         <h6 className={heading}>WORKSPACE</h6>
         {menu(room, user?.is_staff).map(({ href, label: name, Icon }) => (

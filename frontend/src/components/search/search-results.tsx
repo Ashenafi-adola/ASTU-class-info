@@ -20,22 +20,22 @@ export default function SearchResults({ filters }: { filters: Required<Filters> 
       <h1>Search</h1>
       {/* A plain GET form: the filters live in the address, so results can be bookmarked. */}
       <form action="/search" className={`${panel} mb-6 flex flex-wrap items-end gap-3`}>
-        <label className="grid flex-1 gap-1">Words
+        <label className="grid flex-1 gap-1 max-[40rem]:basis-full">Words
           <input name="q" type="search" defaultValue={filters.q} />
         </label>
-        <label className="grid gap-1">Course
+        <label className="grid gap-1 max-[40rem]:basis-full">Course
           <select name="course" key={all.length} defaultValue={filters.course}>
             <option value="">All courses</option>
             {all.map((c) => <option key={c.id} value={c.id}>{c.code}</option>)}
           </select>
         </label>
-        <label className="grid gap-1">Resource type
+        <label className="grid gap-1 max-[40rem]:basis-full">Resource type
           <select name="category" defaultValue={filters.category}>
             <option value="">All types</option>
             {["lecture", "assignment", "reference", "other"].map((c) => <option key={c}>{c}</option>)}
           </select>
         </label>
-        <button>Search</button>
+        <button className="max-[40rem]:w-full">Search</button>
       </form>
       <p role="alert" className={note}>{error}</p>
 
