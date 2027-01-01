@@ -11,7 +11,7 @@ export default function VerifyEmail() {
         const token = new URLSearchParams(location.search).get("token");
         return (await verifyEmail(token ?? "")).detail;
       }} />
-      <p><Link href="/">Log in</Link></p>
+      <p>Go Back <Link href="/">Log in</Link></p>
     </>
   );
 }

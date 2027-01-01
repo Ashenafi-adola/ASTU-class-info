@@ -26,7 +26,7 @@ export default function Register() {
         onSubmit={async ({ password_confirm, ...v }) => {
           if (v.password !== password_confirm) throw new Error("Passwords do not match.");
           const response = await register(v as UserRegistrationData);
-          router.replace("/");
+          router.replace("/verify-email");
           return response.detail;
         }} />
       <p className="text-center text-muted">Already have an account? <Link href="/">Log in</Link></p>

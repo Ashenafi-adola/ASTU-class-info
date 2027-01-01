@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from "react";
 import Form from "@/components/ui/form";
 import { confirmPasswordReset, requestPasswordReset } from "@/libs/api";
+import Link from "next/link";
 
 export default function ResetPassword() {
   // Empty on the server, the real query string once in the browser.
@@ -21,6 +22,7 @@ export default function ResetPassword() {
           fields={[{ name: "email", label: "University email", type: "email" }]}
           onSubmit={async (v) => (await requestPasswordReset(v)).detail} />
       )}
+      <p className="text-center text-muted">Go Back to <Link href="/">Log in</Link></p>
     </>
   );
 }
