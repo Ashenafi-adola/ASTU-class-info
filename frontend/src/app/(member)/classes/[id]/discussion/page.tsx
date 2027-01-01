@@ -36,7 +36,7 @@ export default function Discussion() {
         <div><strong>{room ? `${room.name} · Section ${room.section}` : "Class discussion"}</strong>
           <div className={meta}>Students and representatives only</div></div>
         <span className="flex items-center gap-1.5 text-[.8rem] text-muted">
-          <span className={`size-2 rounded-full ${online ? "bg-mark" : "bg-muted"}`} />{online ? "Connected" : "Offline"}</span>
+          <span className={`size-2 rounded-full ${online ? "bg-mark text-green-400" : "bg-muted"}`} />{online ? "Online" : "Offline"}</span>
       </div>
       <div className="flex flex-1 flex-col overflow-y-auto bg-bg px-3 py-4 sm:px-5" ref={stream}>
         {older > 0 && <button className={`${quiet} self-center`} onClick={loadOlder}>Load older messages</button>}
