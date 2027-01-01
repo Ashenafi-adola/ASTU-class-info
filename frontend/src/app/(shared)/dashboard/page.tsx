@@ -33,7 +33,7 @@ export default function Dashboard() {
       <div className="mb-[18px] flex justify-between text-[11px] font-bold tracking-[.1em] text-teal uppercase"><span>Overview</span><span className="font-normal tracking-normal text-muted normal-case">{new Date().toLocaleDateString("en-GB",
         { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span></div>
       <div className="relative mb-6 min-h-[188px] overflow-hidden rounded-[14px] bg-navy p-6 text-white">
-        <Art className="absolute top-0 right-0 h-full max-[40rem]:opacity-30" />
+        <Art className="absolute top-0 right-0 h-full max-[40rem]:hidden" />
         {room && <small className="font-bold tracking-[.1em] text-[#a9e3d2] uppercase">Semester 0{room.semester} / {room.academic_year}</small>}
         <h1 className="my-1.5 text-[32px]">Welcome back{first && `, ${first}`}</h1>
         {room ? <><p className="mt-0 mb-4 opacity-80">{room.name} · Section {room.section}</p><Link href={all} className="inline-block rounded-[7px] bg-white px-4 py-[.55rem] font-semibold text-navy no-underline dark:bg-[#172436] dark:text-white">View my class</Link></>

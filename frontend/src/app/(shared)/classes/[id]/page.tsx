@@ -1,6 +1,6 @@
 "use client";
 import { ask } from "@/libs/dialog";
-import { chip, empty as blank, list, meta, note, panel, quiet, row, tag } from "@/components/ui/styles";
+import { chip, danger, empty as blank, list, meta, note, panel, quiet, row, tag } from "@/components/ui/styles";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -12,7 +12,7 @@ import { useClasses } from "@/hooks/use-classes";
 import { createClassCode, leaveClass, revokeClassCode } from "@/libs/api";
 import { downloadFile } from "@/libs/download";
 import { openRoom } from "@/libs/open-room";
-import { Download } from "lucide-react";
+import { Download, MessageCircle } from "lucide-react";
 
 export default function ClassPage() {
   const { id } = useParams<{ id: string }>();
@@ -44,16 +44,10 @@ export default function ClassPage() {
           {room && <p className={meta}>Section {room.section}, {room.academic_year}</p>}
         </div>
         {(role === "student" || role === "representative") && (
-          <Link href={`/classes/${id}/discussion`}>Open class discussion</Link>
+          <Link href={`/classes/${id}/discussion`} className="inline-flex items-center gap-2 rounded-[9px] bg-navy px-4 py-2.5 text-[13px] font-semibold text-white no-underline"><MessageCircle size={16} />Open discussion</Link>
         )}
       </div>
       <p role="alert" className={note}>{error}</p>
-      {(role === "student" || role === "representative") && (
-        <button className={quiet} onClick={() => {
-          ask({ title: "Leave this class?", message: "You lose access to its posts and chat.", action: "Leave", danger: true })
-            .then((yes) => yes ? leaveClass(id).then(() => openRoom()) : undefined).catch((e) => setError(e.message));
-        }}>Leave class</button>
-      )}
       {role === "representative" && (
         <div className={`${panel} ${row}`}>
           <span>{code ? <>Class code: <strong>{code}</strong></> : "Invite students with a class code."}</span>
@@ -68,7 +62,6 @@ export default function ClassPage() {
           }}>Revoke code</button>
         </div>
       )}
-      {room && <ReportButton type="class" id={id} label="Report class" />}
       {role === "lecturer" && <Representatives room={id} />}
       <nav className="mb-4 flex gap-1 overflow-x-auto border-b border-line">
         {["Announcements", "Resources", "Courses"].map((name) => (
@@ -83,11 +76,11 @@ export default function ClassPage() {
             {mine(n.course) && <PostActions kind="announcements" room={id} id={n.id} title={n.title} body={n.content} onError={setError} />}
           </li>
         ))}</ul>
-      ) : empty("No announcements yet."))}
+      ) : empty("No announcements yet. New posts will show here."))}
       {tab === "Resources" && (resources.length ? (
         <ul className={list}>{resources.map((r) => (
           <li key={r.id} className={row}>
-            <div><strong>{r.title}</strong><div className={meta}>{r.category}</div>
+            <div><strong>{r.title}</strong><div className={`${meta} capitalize`}>{r.category}</div>
               {r.files.map((f) => (
                 <button key={f.id} className={chip} onClick={() => downloadFile(id, f.id)}><Download size={13} />{f.original_name}</button>
               ))}
@@ -96,7 +89,7 @@ export default function ClassPage() {
             <span className={`${tag} bg-soft`}>{where(r.course)}</span>
           </li>
         ))}</ul>
-      ) : empty("No resources yet."))}
+      ) : empty("No resources yet. Shared files will show here."))}
       {tab === "Courses" && (courses.length ? (
         <ul className={list}>{courses.map((c) => (
           <li key={c.id}>
@@ -106,6 +99,17 @@ export default function ClassPage() {
           </li>
         ))}</ul>
       ) : empty("No courses yet."))}
+      {room && (
+        <div className="mt-8 flex flex-wrap items-start justify-between gap-3 border-t border-line pt-4">
+          <ReportButton type="class" id={id} label="Report class" />
+          {role !== "lecturer" && (
+            <button className={danger} onClick={() => {
+              ask({ title: "Leave this class?", message: "You lose access to its posts and chat.", action: "Leave", danger: true })
+                .then((yes) => yes ? leaveClass(id).then(() => openRoom()) : undefined).catch((e) => setError(e.message));
+            }}>Leave class</button>
+          )}
+        </div>
+      )}
     </>
   );
 }

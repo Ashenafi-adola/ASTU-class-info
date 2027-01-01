@@ -55,8 +55,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   // The sidebar shrinks to icons when collapsed or on mid-size screens; the mobile drawer shows everything.
   const label = `group-data-collapsed:hidden max-[70rem]:hidden ${open ? "max-[40rem]:inline!" : ""}`;
   const extra = `group-data-collapsed:hidden max-[70rem]:hidden ${open ? "max-[40rem]:block!" : ""}`;
-  const heading = `mx-3 mt-3.5 mb-1 text-[10px] font-bold tracking-[.1em] text-muted ${extra}`;
-  const item = "flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-semibold";
+  const heading = `mx-3 mt-3.5 mb-1 text-[11px] font-bold tracking-[.1em] text-muted ${extra}`;
+  const item = "flex flex-none items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-semibold";
 
   return (
     <div data-collapsed={folded || undefined} className="group grid min-h-screen grid-cols-[232px_minmax(0,1fr)] data-collapsed:grid-cols-[72px_minmax(0,1fr)] max-[70rem]:grid-cols-[72px_minmax(0,1fr)] max-[40rem]:block">
@@ -74,7 +74,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           </div>
         ))}
         <div className={`mt-auto rounded-lg bg-soft p-3 text-[12px] text-accent ${extra}`}>
-          <small className="block text-[9px] tracking-[.1em] text-muted">SIGNED IN AS</small><b>{role}</b></div>
+          <small className="block text-[11px] tracking-[.08em] text-muted">SIGNED IN AS</small><b>{role}</b></div>
         <button className={`${item} mt-1.5 w-full border-0 bg-transparent text-muted`} onClick={logout}>
           <LogOut size={18} /><span className={label}>Log out</span>
         </button>

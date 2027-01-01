@@ -31,7 +31,7 @@ export default function Publish() {
           <Form submit="Upload"
             fields={[{ name: "title", label: "Title" },
               { name: "category", label: "Type", options: ["lecture", "assignment", "reference", "other"]
-                .map((id) => ({ id, name: id })) },
+                .map((id) => ({ id, name: id[0].toUpperCase() + id.slice(1) })) },
               { name: "files", label: "Files (10 MB each)", type: "file" }]}
             onSubmit={async (_, data) => {
               if (course) data.set("course", course);

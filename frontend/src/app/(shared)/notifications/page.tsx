@@ -1,5 +1,5 @@
 "use client";
-import { empty, list, meta, note, panel, row, tag } from "@/components/ui/styles";
+import { empty, list, meta, note, panel, quiet, row, tag } from "@/components/ui/styles";
 import { useState } from "react";
 import { useNotifications, useTelegramStatus } from "@/hooks/use-notifications";
 import { connectTelegram, markNotificationsRead } from "@/libs/api";
@@ -15,9 +15,9 @@ export default function Notifications() {
     <>
       <div className={row}>
         <h1>Notifications</h1>
-        <button onClick={() => markNotificationsRead().catch(fail)}>
-          Mark all as read
-        </button>
+        {notes.some((n) => !n.is_read) && (
+          <button className={quiet} onClick={() => markNotificationsRead().catch(fail)}>Mark all as read</button>
+        )}
       </div>
       <p role="alert" className={note}>{error}</p>
       <div className={`${panel} ${row}`}>
@@ -36,10 +36,10 @@ export default function Notifications() {
       {notes.length ? <ul className={list}>{notes.map((n) => (
         <li key={n.id} className={row}>
           <div><strong>{n.message}</strong>
-            <div className={meta}>{new Date(n.created_at).toLocaleString()}</div></div>
+            <div className={meta}>{new Date(n.created_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</div></div>
           {!n.is_read && <span className={`${tag} bg-soft`}>Unread</span>}
         </li>
-      ))}</ul> : <p className={empty}>Nothing new yet.</p>}
+      ))}</ul> : <p className={empty}>Nothing new yet. Announcements and new materials will show here.</p>}
     </>
   );
 }

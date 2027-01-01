@@ -88,7 +88,7 @@ export default function MessageBubble({ open, setOpen, m, first, mine, moderator
                 })}
                 <span className="whitespace-pre-wrap">{linked(m.content)}</span>
               </>}
-            <span className="float-right mt-1.5 ml-3 text-[.68rem] leading-none opacity-60">
+            <span className="float-right mt-1.5 ml-3 text-[.75rem] leading-none opacity-60">
               {edited && !m.is_deleted ? "edited · " : ""}{time}</span>
           </div>
           {!m.is_deleted && draft === null && (

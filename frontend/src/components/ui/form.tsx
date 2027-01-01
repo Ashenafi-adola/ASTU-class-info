@@ -52,7 +52,7 @@ export default function Form({ fields, submit, onSubmit }: {
                 {show ? <EyeOff size={16} /> : <Eye size={16} />}</button>
             </span>
           ) : (
-            <input defaultValue={f.value} placeholder={f.placeholder} multiple={f.type === "file"} name={f.name} type={f.type ?? "text"} required={!f.optional} />
+            <input defaultValue={f.value} placeholder={f.placeholder} multiple={f.type === "file" && f.name === "files"} name={f.name} type={f.type ?? "text"} required={!f.optional} />
           )}
         </label>
       ))}

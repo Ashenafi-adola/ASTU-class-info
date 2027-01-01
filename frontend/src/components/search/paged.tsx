@@ -12,7 +12,7 @@ export default function Paged<T extends { id: string }>({ first, load, render }:
   const [error, setError] = useState("");
   if (!first) return <p className={note}>Searching…</p>;
   const items = [first, ...extra].flatMap((p) => p.results);
-  if (!items.length) return <p className={empty}>Nothing found.</p>;
+  if (!items.length) return <p className={empty}>Nothing here yet.</p>;
   const more = (extra.at(-1) ?? first).next;
 
   return (
