@@ -4,6 +4,8 @@ import { Bell, GraduationCap, LogOut, Menu, PanelLeft } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import Badge from "@/components/ui/badge";
+import { useUnreadCount } from "@/hooks/use-notifications";
 import Art from "@/components/ui/art";
 import ThemeToggle from "./theme-toggle";
 import { useAuth } from "@/context/auth-context";
@@ -27,6 +29,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const name = user ? [user.first_name, user.last_name].filter(Boolean).join(" ") : "";
   const { classes: rooms } = useClasses(!auth);
   const room = !auth && rooms.length ? pickRoom(rooms) : undefined;
+
+  const unread = useUnreadCount(!auth && !!user);
 
   // Close the mobile drawer after navigating.
   const [shownPath, setShownPath] = useState(path);
@@ -63,7 +67,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <div key={href} className="contents">
             {name === "Notifications" && <h6 className={heading}>PREFERENCES</h6>}
             <Link href={href} title={name} className={`${item} no-underline hover:bg-soft ${path === href ? "bg-soft text-accent" : "text-muted"}`}>
-              <Icon size={18} /><span className={label}>{name}</span>
+              <span className="relative grid"><Icon size={18} />
+                {href === "/notifications" && <Badge count={unread} />}</span>
+              <span className={label}>{name}</span>
             </Link>
           </div>
         ))}
@@ -83,7 +89,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <form action="/search" className="ml-auto w-[250px] max-[40rem]:hidden">
             <input className="px-3 py-[7px] text-[12px]" name="q" type="search" placeholder="Search announcements, files…" aria-label="Search" />
           </form>
-          <Link href="/notifications" className="grid text-ink" aria-label="Notifications"><Bell size={18} /></Link>
+          <Link href="/notifications" className="relative grid text-ink"
+            aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}>
+            <Bell size={18} /><Badge count={unread} /></Link>
           {rooms.length > 1 && (
             <select className="w-auto max-w-[12rem]" aria-label="Switch class" value={room?.id} onChange={(e) => {
               sessionStorage.setItem("room", e.target.value);

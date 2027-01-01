@@ -1,5 +1,6 @@
 "use client";
 
+import { ask } from "@/libs/dialog";
 import { deleteMessage, editMessage, getAttachmentUrl, listMessages, sendMessage } from "@/libs/api";
 import { getAccessToken, socketUrl } from "@/libs/direct";
 import type { Message } from "@/libs/types";
@@ -88,8 +89,8 @@ export function useDiscussion(id: string) {
     .then((p) => { setMessages((list) => merge(list, p.results)); setOlder(p.next ? older + 1 : -1); })
     .catch(fail);
 
-  function remove(m: Message) {
-    if (!confirm("Delete this message?")) return;
+  async function remove(m: Message) {
+    if (!await ask({ title: "Delete this message?", message: "Everyone in the chat will see it as deleted.", action: "Delete", danger: true })) return;
     deleteMessage(id, m.id)
       .then(() => setMessages((list) => merge(list, [{ ...m, is_deleted: true }]))).catch(fail);
   }

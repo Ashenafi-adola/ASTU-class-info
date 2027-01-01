@@ -1,4 +1,5 @@
 "use client";
+import { ask } from "@/libs/dialog";
 import { list, meta, panel, quiet, row, split } from "@/components/ui/styles";
 import { useState } from "react";
 import Form from "@/components/ui/form";
@@ -30,9 +31,9 @@ export default function Courses() {
               <div className={meta}>{c.lecturer_name ?? "No lecturer yet"}</div></div>
             {c.lecturer_name ? (
               <button className={quiet} onClick={() => {
-                if (confirm(`Remove ${c.lecturer_name}?`))
-                  removeLecturer(room.id, c.id)
-                    .catch((e) => setInvite(e.message));
+                ask({ title: `Remove ${c.lecturer_name}?`, message: `They stop lecturing ${c.code}.`, action: "Remove", danger: true })
+                  .then((yes) => yes ? removeLecturer(room.id, c.id) : undefined)
+                  .catch((e) => setInvite(e.message));
               }}>Remove lecturer</button>
             ) : (
               <button className={quiet}

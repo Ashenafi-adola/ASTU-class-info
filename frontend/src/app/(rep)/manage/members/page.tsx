@@ -1,4 +1,5 @@
 "use client";
+import { ask } from "@/libs/dialog";
 import { list, meta, note, quiet, row } from "@/components/ui/styles";
 import { useState } from "react";
 import ReportButton from "@/components/reports/report-button";
@@ -16,8 +17,10 @@ export default function Members() {
   const [actionError, setError] = useState("");
   const error = actionError || loadError;
 
-  function act(m: Member, action: string) {
-    if (!confirm(`${action} ${m.full_name}?`)) return;
+  async function act(m: Member, action: string) {
+    const label = `${action[0].toUpperCase()}${action.slice(1)}`;
+    const danger = action === "suspend" || action === "remove";
+    if (!await ask({ title: `${label} ${m.full_name}?`, action: label, danger })) return;
     setError("");
     memberAction(room!.id, m.id, action)
       .catch((e) => setError(e.message));

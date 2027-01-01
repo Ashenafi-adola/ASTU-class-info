@@ -35,6 +35,11 @@ class NotificationList(generics.ListAPIView):
         )
 
 
+class UnreadCount(NotificationList):
+    def get(self, request):
+        return Response({"count": self.get_queryset().filter(is_read=False).count()})
+
+
 class MarkRead(APIView):
     def post(self, request):
         Notification.objects.filter(recipient=request.user).update(is_read=True)

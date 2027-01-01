@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@/hooks/use-query";
-import { getTelegramStatus, listNotifications } from "@/libs/api";
+import { countUnread, getTelegramStatus, listNotifications } from "@/libs/api";
 import { invalidateQuery } from "@/libs/query-cache";
 import { useEffect } from "react";
 
@@ -21,4 +21,19 @@ export function useTelegramStatus() {
     }, []);
 
     return { connected: data?.connected, error };
+}
+
+/** For the badges. Checks again every 30 seconds and when the tab is opened again. */
+export function useUnreadCount(enabled: boolean) {
+    const { data } = useQuery("notifications:unread", countUnread, { staleMs: 5_000, enabled });
+
+    useEffect(() => {
+        if (!enabled) return;
+        const check = () => { if (!document.hidden) invalidateQuery("notifications:unread"); };
+        const timer = setInterval(check, 30_000);
+        window.addEventListener("focus", check);
+        return () => { clearInterval(timer); window.removeEventListener("focus", check); };
+    }, [enabled]);
+
+    return data?.count ?? 0;
 }

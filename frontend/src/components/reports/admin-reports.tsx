@@ -1,4 +1,5 @@
 "use client";
+import { ask } from "@/libs/dialog";
 import ReportCard from "@/components/reports/report-card";
 import { empty, list, meta, note, quiet, row } from "@/components/ui/styles";
 import { useAdminReports } from "@/hooks/use-reports";
@@ -17,8 +18,9 @@ export default function AdminReports() {
   const fail = (e: Error) => setFailed(e.message);
   const error = failed || open.error || closed.error || classes.error;
 
-  const act = (id: string, action: string) => {
-    if (!confirm(`${action} this report?`)) return;
+  const act = async (id: string, action: string) => {
+    const label = `${action[0].toUpperCase()}${action.slice(1)}`;
+    if (!await ask({ title: `${label} this report?`, action: label, danger: action !== "dismiss" })) return;
     reviewReport(id, action).catch(fail);
   };
   // Asked for on purpose: every look at a conversation is written to the activity log.
@@ -54,7 +56,8 @@ export default function AdminReports() {
             {c.candidates.map((m) => (
               <div key={m.id} className={row}><span>{m.full_name}</span>
                 <button className={quiet} onClick={() => {
-                  if (confirm(`Appoint ${m.full_name}?`)) appointRepresentative(c.id, m.id).catch(fail);
+                  ask({ title: `Appoint ${m.full_name}?`, message: `They become a representative of ${c.name}.`, action: "Appoint" })
+                    .then((yes) => yes ? appointRepresentative(c.id, m.id) : undefined).catch(fail);
                 }}>Appoint</button></div>
             ))}
           </li>

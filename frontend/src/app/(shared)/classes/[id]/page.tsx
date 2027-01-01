@@ -1,4 +1,5 @@
 "use client";
+import { ask } from "@/libs/dialog";
 import { chip, empty as blank, list, meta, note, panel, quiet, row, tag } from "@/components/ui/styles";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -49,7 +50,8 @@ export default function ClassPage() {
       <p role="alert" className={note}>{error}</p>
       {(role === "student" || role === "representative") && (
         <button className={quiet} onClick={() => {
-          if (confirm("Leave this class?")) leaveClass(id).then(() => openRoom()).catch((e) => setError(e.message));
+          ask({ title: "Leave this class?", message: "You lose access to its posts and chat.", action: "Leave", danger: true })
+            .then((yes) => yes ? leaveClass(id).then(() => openRoom()) : undefined).catch((e) => setError(e.message));
         }}>Leave class</button>
       )}
       {role === "representative" && (
@@ -60,8 +62,9 @@ export default function ClassPage() {
             New class code
           </button>
           <button className={quiet} onClick={() => {
-            if (confirm("Revoke the class code? Nobody will be able to join with it."))
-              revokeClassCode(id).then(() => setCode("")).catch((e) => setError(e.message));
+            ask({ title: "Revoke the class code?", message: "Nobody will be able to join with it.", action: "Revoke", danger: true })
+              .then((yes) => yes ? revokeClassCode(id).then(() => setCode("")) : undefined)
+              .catch((e) => setError(e.message));
           }}>Revoke code</button>
         </div>
       )}

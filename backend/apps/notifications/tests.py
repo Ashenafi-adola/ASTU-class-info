@@ -59,3 +59,13 @@ def test_warning_reaches_the_person(api, world, make_user):
     )
     notes = api(world["student"]).get("/api/notifications/").data["results"]
     assert notes[0]["message"] == "Warning about your account: Spam"
+
+
+def test_unread_count(api, world):
+    student = api(world["student"])
+    api(world["rep"]).post(
+        f"/api/announcements/{world['room'].id}/", {"title": "t", "content": "c"}
+    )
+    assert student.get("/api/notifications/unread/").data == {"count": 1}
+    student.post("/api/notifications/read/")
+    assert student.get("/api/notifications/unread/").data == {"count": 0}

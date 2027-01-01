@@ -1,4 +1,5 @@
 import Shell from "@/components/layout/app-shell";
+import DialogHost from "@/components/ui/dialog-host";
 import { AuthProvider } from "@/context/auth-context";
 import { ThemeProvider } from "@/context/theme-context";
 import { headers } from "next/headers";
@@ -29,6 +30,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <AuthProvider value={{ user: user }}>
           <ThemeProvider>
             <Shell>{children}</Shell>
+            <DialogHost />
           </ThemeProvider>
         </AuthProvider>
       </body>

@@ -1,4 +1,5 @@
 "use client";
+import { ask } from "@/libs/dialog";
 import ReportCard from "@/components/reports/report-card";
 import { empty, note } from "@/components/ui/styles";
 import { useRoom } from "@/hooks/use-classes";
@@ -11,8 +12,9 @@ export default function ClassReports() {
   const { data, error } = useClassReports(room?.id);
   const [failed, setFailed] = useState("");
 
-  const act = (id: string, action: string) => {
-    if (!confirm(`${action} this report?`)) return;
+  const act = async (id: string, action: string) => {
+    const label = `${action[0].toUpperCase()}${action.slice(1)}`;
+    if (!await ask({ title: `${label} this report?`, action: label, danger: action === "delete" })) return;
     reviewReport(id, action).catch((e) => setFailed(e.message));
   };
 

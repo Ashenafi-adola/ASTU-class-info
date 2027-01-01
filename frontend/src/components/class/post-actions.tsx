@@ -1,4 +1,5 @@
 "use client";
+import { ask } from "@/libs/dialog";
 import Form from "@/components/ui/form";
 import { chip } from "@/components/ui/styles";
 import { deleteContent, editContent } from "@/libs/api";
@@ -16,7 +17,8 @@ export default function PostActions({ kind, room, id, title, body, onError }: Pr
       <button type="button" className={chip} aria-expanded={editing} onClick={() => setEditing(!editing)}>
         <Pencil size={13} />{editing ? "Cancel" : "Edit"}</button>
       <button type="button" className={chip} onClick={() => {
-        if (confirm(`Delete “${title}”?`)) deleteContent(kind, room, id).catch((e) => onError(e.message));
+        ask({ title: "Delete this post?", message: `“${title}” will be removed for everyone.`, action: "Delete", danger: true })
+          .then((yes) => yes ? deleteContent(kind, room, id) : undefined).catch((e) => onError(e.message));
       }}><Trash2 size={13} />Delete</button>
       {editing && (
         <div className="mt-3">
