@@ -20,7 +20,10 @@ export default function Profile() {
           <h2>Name</h2>
           <p className={meta}>Now: {[user.first_name, user.last_name].filter(Boolean).join(" ")}</p>
           <Form submit="Save name"
-            fields={[{ name: "first_name", label: "First name" }, { name: "last_name", label: "Last name" }]}
+            fields={[
+              { name: "first_name", label: "First name", value: user.first_name },
+              { name: "last_name", label: "Last name", value: user.last_name ?? "", optional: true },
+            ]}
             onSubmit={async (v) => {
               await updateProfile(v);
               router.refresh(); // re-reads the user, so the header updates
