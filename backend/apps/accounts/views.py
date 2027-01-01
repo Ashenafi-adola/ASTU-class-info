@@ -32,7 +32,6 @@ class RegisterView(Public, generics.CreateAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
-        # Verification is skipped while accounts start as verified (see models.User).
         if user.is_email_verified:
             detail = "Account created. You can sign in now."
         else:

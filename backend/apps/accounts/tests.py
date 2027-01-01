@@ -86,9 +86,11 @@ class RegisterTests(Base):
         user = User.objects.get(email="new@astu.edu.et")
         self.assertEqual((user.role, user.is_staff), ("student", False))
         self.assertEqual(user.profile.student_id, "ugr/1")
-        # Accounts start as verified for now, so no verification email goes out.
-        self.assertTrue(user.is_email_verified)
-        self.send_email.assert_not_called()
+        self.assertFalse(user.is_email_verified)
+        self.assertEqual(
+            response.data["detail"], "Check your email to verify your account."
+        )
+        self.send_email.assert_called_once()
 
     def test_blank_student_ids_do_not_collide(self):
         for email in ["a@astu.edu.et", "b@astu.edu.et"]:
