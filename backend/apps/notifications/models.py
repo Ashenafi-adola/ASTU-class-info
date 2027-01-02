@@ -25,3 +25,17 @@ class TelegramLinkCode(BaseModel):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     code_hash = models.CharField(max_length=64, unique=True)
     expires_at = models.DateTimeField()
+
+
+class TelegramEmailCode(BaseModel):
+    """One request to link a chat by email. Rows are also the rate-limit record."""
+
+    chat_id = models.BigIntegerField(db_index=True)
+    email_hash = models.CharField(max_length=64, db_index=True)
+    # Empty when no usable account has that address, so the bot behaves the same.
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.CASCADE
+    )
+    code_hash = models.CharField(max_length=64)
+    expires_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)

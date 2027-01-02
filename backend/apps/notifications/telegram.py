@@ -73,13 +73,27 @@ def payload(chat_id, text, path):
     return body
 
 
+def _forget(chat_id):
+    from django.db import connection
+
+    from .services import deactivate_chat
+
+    try:
+        deactivate_chat(chat_id)
+    finally:
+        if not connection.in_atomic_block:  # this thread opened its own connection
+            connection.close()
+
+
 def _send(chat_ids, text, path):
     url = f"https://api.telegram.org/bot{settings.TELEGRAM_BOT_TOKEN}/sendMessage"
     for chat_id in chat_ids:
         try:
-            requests.post(
-                url, json=payload(chat_id, text, path), timeout=10
-            ).raise_for_status()
+            response = requests.post(url, json=payload(chat_id, text, path), timeout=10)
+            if response.status_code == 403:  # blocked by the user
+                _forget(chat_id)
+                continue
+            response.raise_for_status()
         except requests.RequestException as e:
             log.warning(
                 "Telegram send failed: %s", type(e).__name__
