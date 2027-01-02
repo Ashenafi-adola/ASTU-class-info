@@ -3,7 +3,7 @@ import { plain } from "@/components/ui/styles";
 import { Bell, GraduationCap, LogOut, Menu, PanelLeft } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Badge from "@/components/ui/badge";
 import { useUnreadCount } from "@/hooks/use-notifications";
 import Art from "@/components/ui/art";
@@ -36,6 +36,22 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const [shownPath, setShownPath] = useState(path);
   if (shownPath !== path) { setShownPath(path); setOpen(false); }
 
+  // While the drawer is open, the page behind it must not scroll.
+  useEffect(() => {
+    if (!open) return;
+    const page = document.documentElement;
+    const before = page.style.overflow;
+    page.style.overflow = "hidden";
+    // The drawer only exists on narrow screens: let go if the window grows (e.g. rotation).
+    const wide = window.matchMedia("(min-width: 40.01rem)");
+    const close = () => { if (wide.matches) setOpen(false); };
+    wide.addEventListener("change", close);
+    return () => {
+      page.style.overflow = before;
+      wide.removeEventListener("change", close);
+    };
+  }, [open]);
+
   if (auth) return (
     <div className="relative grid h-screen grid-cols-[43fr_57fr] bg-panel max-[52rem]:grid-cols-1">
       <ThemeToggle className="absolute top-4 right-4" />
@@ -60,7 +76,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div data-collapsed={folded || undefined} className="group grid min-h-screen grid-cols-[232px_minmax(0,1fr)] data-collapsed:grid-cols-[72px_minmax(0,1fr)] max-[70rem]:grid-cols-[72px_minmax(0,1fr)] max-[40rem]:block">
-      <nav className={`sticky top-0 flex h-dvh flex-col gap-[.3rem] overflow-y-auto border-r border-line bg-panel px-4 py-5 max-[40rem]:fixed max-[40rem]:inset-y-0 max-[40rem]:left-0 max-[40rem]:z-[2] max-[40rem]:w-68 ${open ? "" : "max-[40rem]:hidden"}`}>
+      <nav className={`sticky top-0 flex h-dvh flex-col gap-[.3rem] overflow-y-auto overscroll-contain border-r border-line bg-panel px-4 py-5 max-[40rem]:fixed max-[40rem]:inset-y-0 max-[40rem]:left-0 max-[40rem]:z-[2] max-[40rem]:w-68 ${open ? "" : "max-[40rem]:hidden"}`}>
         <Brand className="mb-6 text-[13px]" textClass={label} />
         <h6 className={heading}>WORKSPACE</h6>
         {menu(room, user?.is_staff).map(({ href, label: name, Icon }) => (
